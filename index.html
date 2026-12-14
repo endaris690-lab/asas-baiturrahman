@@ -7443,7 +7443,7 @@
         if (ket) {
           absentList.push({
             noUrut: idx + 1,
-            nis: st.NIS || '-',
+            nisn: st.NISN || st.NIS || '-',
             name: st.FullName || '-',
             className: st.ClassName || '',
             keterangan: ket
@@ -7474,7 +7474,7 @@
       const absentStudents = getAbsentStudentsFromAttendanceList();
       const absentCountText = absentStudents.length > 0 ? String(absentStudents.length) : '……………..';
       const absentNamesText = absentStudents.length > 0
-        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nis)}${a.className ? ' - ' + escapeHtml(a.className) : ''})`).join(', ')
+        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nisn)}${a.className ? ' - ' + escapeHtml(a.className) : ''})`).join(', ')
         : '…………….';
       const absentReasonsText = absentStudents.length > 0
         ? absentStudents.map(a => `${escapeHtml(a.name)}: ${escapeHtml(a.keterangan)}`).join('; ')
