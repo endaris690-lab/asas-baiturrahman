@@ -2035,6 +2035,36 @@
               </div>
               <div class="form-grid" style="gap:8px;">
                 <div class="form-group" style="margin-bottom:8px;">
+                  <label>Jumlah Tidak Hadir (Orang)</label>
+                  <input type="text" id="baAbsentCount" class="form-control" placeholder="Otomatis / Contoh: 2">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Nomor Peserta Tidak Hadir</label>
+                  <input type="text" id="baAbsentNumbers" class="form-control" placeholder="Contoh: 005, 012">
+                </div>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Kode Mata Pelajaran **)</label>
+                  <input type="text" id="baSubjectCode" class="form-control" placeholder="Otomatis dari Kode Mapel">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Lembar Soal (Eksemplar)</label>
+                  <input type="text" id="baQuestionSheets" class="form-control" placeholder="Otomatis / Contoh: 32">
+                </div>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Lembar Jawaban (Eksemplar)</label>
+                  <input type="text" id="baAnswerSheets" class="form-control" placeholder="Otomatis / Contoh: 32">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Belangko Daftar Hadir (Eksemplar)</label>
+                  <input type="text" id="baAttendanceForms" class="form-control" value="2">
+                </div>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
                   <label>Nama Pengawas</label>
                   <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama Pengawas Ruang">
                 </div>
@@ -7395,10 +7425,33 @@
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       if (!ex) return;
       const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
+      const exclIds = String(ex.ExcludedStudentIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+      const regStudents = STATE.master.students.filter(s => (clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))) && !exclIds.includes(String(s.StudentID)));
+      const totalReg = regStudents.length;
       const attended = ex.CompletedCount || 0;
+      const absentCount = Math.max(0, totalReg - attended);
+
       const attEl = document.getElementById('baAttendanceCount');
       if (attEl) attEl.value = `${attended} / ${totalReg}`;
+
+      const absCountEl = document.getElementById('baAbsentCount');
+      if (absCountEl) absCountEl.value = String(absentCount);
+
+      const absNumEl = document.getElementById('baAbsentNumbers');
+      if (absNumEl) absNumEl.value = absentCount === 0 ? '-' : '';
+
+      const subj = STATE.master.subjects.find(sb => String(sb.SubjectID) === String(ex.SubjectID));
+      const subjCodeEl = document.getElementById('baSubjectCode');
+      if (subjCodeEl) subjCodeEl.value = (subj && subj.SubjectCode) ? subj.SubjectCode : (ex.SubjectID || '-');
+
+      const qSheetEl = document.getElementById('baQuestionSheets');
+      if (qSheetEl) qSheetEl.value = String(totalReg);
+
+      const aSheetEl = document.getElementById('baAnswerSheets');
+      if (aSheetEl) aSheetEl.value = String(totalReg);
+
+      const fSheetEl = document.getElementById('baAttendanceForms');
+      if (fSheetEl && !fSheetEl.value) fSheetEl.value = '2';
     }
 
     function generateBeritaAcaraPreview() {
@@ -7412,6 +7465,15 @@
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
       const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
+      const absentCount = document.getElementById('baAbsentCount') ? (document.getElementById('baAbsentCount').value.trim() || '0') : '0';
+      const absentNumbers = document.getElementById('baAbsentNumbers') ? (document.getElementById('baAbsentNumbers').value.trim() || '-') : '-';
+      const subj = STATE.master.subjects.find(sb => String(sb.SubjectID) === String(ex.SubjectID));
+      const subjectName = ex.SubjectName || (subj ? subj.SubjectName : '-');
+      const subjectCode = document.getElementById('baSubjectCode') ? (document.getElementById('baSubjectCode').value.trim() || (subj && subj.SubjectCode ? subj.SubjectCode : '-')) : '-';
+      const questionSheets = document.getElementById('baQuestionSheets') ? (document.getElementById('baQuestionSheets').value.trim() || '-') : '-';
+      const answerSheets = document.getElementById('baAnswerSheets') ? (document.getElementById('baAnswerSheets').value.trim() || '-') : '-';
+      const attendanceForms = document.getElementById('baAttendanceForms') ? (document.getElementById('baAttendanceForms').value.trim() || '2') : '2';
+      const academicYear = s.ACADEMIC_YEAR || '-';
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
@@ -7424,15 +7486,29 @@
         <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
           <p style="margin-bottom:12px;">
             Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
-            telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
+            telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(academicYear)}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
           </p>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px;">
             <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(subjectName)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
+            <tr>
+              <td style="padding:6px; border:1px solid #000; vertical-align:top;">Jumlah Peserta yang Tidak Hadir</td>
+              <td style="padding:6px; border:1px solid #000;">
+                <strong>${escapeHtml(absentCount)}</strong> Orang, yaitu nomor <strong>${escapeHtml(absentNumbers)}</strong>
+              </td>
+            </tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
+          </table>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
+            <tr>
+              <td style="width:24px; vertical-align:top; padding:2px 0;"><strong>b.</strong></td>
+              <td style="text-align:justify; line-height:1.75; padding:2px 0;">
+                Telah dibuka sampul Penilaian Akhir Tahun Mata Pelajaran <strong>${escapeHtml(subjectName)}</strong> *) dengan kode <strong>${escapeHtml(subjectCode)}</strong> **) di ruang Penilaian Akhir Tahun dengan disaksikan oleh para peserta, yang berisi Lembar Soal <strong>${escapeHtml(questionSheets)}</strong> eksemplar, lembar jawaban sebanyak <strong>${escapeHtml(answerSheets)}</strong> eksemplar, dan belangko daftar hadir sebanyak <strong>${escapeHtml(attendanceForms)}</strong> eksemplar. Sebelum dibuka sampul Penilaian Akhir Tahun tahun pelajaran <strong>${escapeHtml(academicYear)}</strong> tersebut dalam keadaan baik.
+              </td>
+            </tr>
           </table>
           <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
         </div>
