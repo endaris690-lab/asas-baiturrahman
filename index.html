@@ -3185,7 +3185,6 @@
             <td>${escapeHtml(sNames || 'Semua Mapel')}</td>
             <td>${escapeHtml(t.Phone || '-')}</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-primary btn-sm" onclick="downloadSingleTeacherPdf('${t.TeacherID}')" title="Download Akun Guru PDF"><i class="fa-solid fa-file-pdf"></i> PDF</button>
               <button class="btn btn-outline btn-sm" onclick="openTeacherModal('${t.TeacherID}')" title="Edit Guru"><i class="fa-solid fa-pen"></i></button>
               <button class="btn btn-danger btn-sm" onclick="confirmDeleteTeacher('${t.TeacherID}', '${escapeHtml(t.FullName)}')" title="Hapus Guru"><i class="fa-solid fa-trash"></i></button>
             </td>
