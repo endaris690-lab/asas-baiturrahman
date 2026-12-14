@@ -802,7 +802,65 @@
 
     .print-only-signature { display: none; }
 
+    .berita-acara-a4-sheet {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    @page berita-acara-portrait {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
     @media print {
+      body.printing-berita-acara {
+        page: berita-acara-portrait;
+      }
+      body.printing-berita-acara.printing-custom-area #printArea {
+        width: 190mm !important;
+        max-width: 190mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet {
+        width: 100% !important;
+        max-height: 274mm !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        font-size: 11px !important;
+        line-height: 1.42 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet table {
+        font-size: 10.5px !important;
+        margin-bottom: 8px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet table td {
+        padding: 3.5px 6px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet p {
+        margin-bottom: 6px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-absent-box {
+        padding: 6px 9px !important;
+        margin-bottom: 8px !important;
+        font-size: 10.5px !important;
+        line-height: 1.45 !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-row {
+        margin-top: 8px !important;
+        font-size: 10.5px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-space-sm {
+        height: 30px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-space-lg {
+        height: 36px !important;
+      }
+      body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-principal {
+        margin-top: 10px !important;
+        font-size: 10.5px !important;
+      }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
       .sidebar, .topbar, .no-print, #toastContainer, #loadingOverlay {
@@ -7309,15 +7367,22 @@
 
     /* --- CETAK KARTU PESERTA & DAFTAR HADIR SISWA --- */
     function triggerCustomPrintArea() {
+      const printAreaEl = document.getElementById('printArea');
+      const isBeritaAcara = Boolean(printAreaEl && printAreaEl.querySelector('.berita-acara-a4-sheet'));
       document.body.classList.add('printing-custom-area');
+      if (isBeritaAcara) {
+        document.body.classList.add('printing-berita-acara');
+      } else {
+        document.body.classList.remove('printing-berita-acara');
+      }
       window.print();
       setTimeout(() => {
-        document.body.classList.remove('printing-custom-area');
+        document.body.classList.remove('printing-custom-area', 'printing-berita-acara');
       }, 500);
     }
 
     window.addEventListener('afterprint', () => {
-      document.body.classList.remove('printing-custom-area');
+      document.body.classList.remove('printing-custom-area', 'printing-berita-acara');
     });
 
     function renderDocumentLetterheadHtml(docTitle) {
@@ -7490,50 +7555,52 @@
         : '……………………………';
 
       document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
-        <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
-          <p style="margin-bottom:12px;">
-            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
-            telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
-          </p>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
-            <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
-          </table>
-          <div style="border:1px solid #000; padding:10px 12px; margin-bottom:16px; background:#f8fafc; font-size:12.5px; line-height:1.8;">
-            <div style="margin-bottom:6px;">
-              Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCountText}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesText}</strong>. Dengan Keterangan : <strong>${absentReasonsText}</strong>
+        <div class="berita-acara-a4-sheet">
+          ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
+          <div style="font-size:12px; line-height:1.5; text-align:justify; margin-top:6px;">
+            <p style="margin-bottom:8px;">
+              Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
+            </p>
+            <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px;">
+              <tr><td style="padding:4.5px 6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
+            </table>
+            <div class="ba-absent-box" style="border:1px solid #000; padding:7px 10px; margin-bottom:10px; background:#f8fafc; font-size:11.5px; line-height:1.55;">
+              <div style="margin-bottom:4px;">
+                Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCountText}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesText}</strong>. Dengan Keterangan : <strong>${absentReasonsText}</strong>
+              </div>
+              <div>
+                Telah dimulai Ujian <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
+              </div>
             </div>
-            <div>
-              Telah dimulai Ujian <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
+            <p style="margin-bottom:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
+          </div>
+          <div class="ba-sign-row" style="display:flex; justify-content:space-between; margin-top:12px; font-size:11.5px; page-break-inside:avoid;">
+            <div style="text-align:center; width:210px;">
+              <div>Proktor,</div>
+              <div class="ba-sign-space-lg" style="height:42px;"></div>
+              <div><strong>${escapeHtml(procName)}</strong></div>
+            </div>
+            <div style="text-align:center; width:210px;">
+              <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
+              <div>Pengawas Ruang,</div>
+              <div class="ba-sign-space-sm" style="height:34px;"></div>
+              <div><strong>${escapeHtml(supName)}</strong></div>
             </div>
           </div>
-          <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
+          ${showSign ? `<div class="ba-sign-principal" style="text-align:center; margin-top:14px; font-size:11.5px; page-break-inside:avoid;">
+            <div>Mengetahui,</div>
+            <div>Kepala Sekolah</div>
+            <div class="ba-sign-space-lg" style="height:42px;"></div>
+            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+          </div>` : ''}
         </div>
-        <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
-          <div style="text-align:center; width:210px;">
-            <div>Proktor,</div>
-            <div style="height:56px;"></div>
-            <div><strong>${escapeHtml(procName)}</strong></div>
-          </div>
-          <div style="text-align:center; width:210px;">
-            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
-            <div>Pengawas Ruang,</div>
-            <div style="height:44px;"></div>
-            <div><strong>${escapeHtml(supName)}</strong></div>
-          </div>
-        </div>
-        ${showSign ? `<div style="text-align:center; margin-top:26px; font-size:12px; page-break-inside:avoid;">
-          <div>Mengetahui,</div>
-          <div>Kepala Sekolah</div>
-          <div style="height:54px;"></div>
-          <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
-          <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-        </div>` : ''}
       `;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
