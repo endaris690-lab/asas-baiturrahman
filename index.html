@@ -7474,10 +7474,10 @@
       const absentStudents = getAbsentStudentsFromAttendanceList();
       const absentCountText = absentStudents.length > 0 ? String(absentStudents.length) : '……………..';
       const absentNamesText = absentStudents.length > 0
-        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nis)}${a.className ? ' - ' + escapeHtml(a.className) : ''})`).join(', ')
+        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nis)})`).join(', ')
         : '…………….';
       const absentReasonsText = absentStudents.length > 0
-        ? absentStudents.map(a => `${escapeHtml(a.name)}: ${escapeHtml(a.keterangan)}`).join('; ')
+        ? absentStudents.map(a => `${escapeHtml(a.name)}: ${escapeHtml(a.keterangan)}`).join(' - ')
         : '………………………………';
 
       const examTypeText = ex.ExamTitle ? escapeHtml(ex.ExamTitle) : '…………………………';
