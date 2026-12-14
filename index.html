@@ -7519,8 +7519,29 @@
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
-      const absentNamesInput = document.getElementById('baAbsentNames') ? document.getElementById('baAbsentNames').value.trim() : '';
-      const absentReasonInput = document.getElementById('baAbsentReason') ? document.getElementById('baAbsentReason').value.trim() : '';
+      const rawAbsentNames = document.getElementById('baAbsentNames')
+  ? document.getElementById('baAbsentNames').value.trim()
+  : '';
+
+const rawAbsentReason = document.getElementById('baAbsentReason')
+  ? document.getElementById('baAbsentReason').value.trim()
+  : '';
+
+const absentNamesInput = rawAbsentNames
+  .replace(/\s*-\s*X\s*,?/gi, ' -')
+  .replace(/,\s*(?=-|$)/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const cleanedReason = rawAbsentReason
+  .replace(/\s*-\s*X\s*,?/gi, ' -')
+  .replace(/,\s*(?=-|$)/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const absentReasonInput = cleanedReason
+  ? (cleanedReason.endsWith(':') ? cleanedReason : `${cleanedReason}:`)
+  : '';
       const examStartedInput = document.getElementById('baExamStartedLabel') ? document.getElementById('baExamStartedLabel').value.trim() : '';
       const subjectInput = document.getElementById('baSubjectLabel') ? document.getElementById('baSubjectLabel').value.trim() : '';
       const subjectCodeInput = document.getElementById('baSubjectCode') ? document.getElementById('baSubjectCode').value.trim() : '';
@@ -7558,7 +7579,7 @@
           </table>
           <div style="border:1px solid #000; padding:10px 12px; border-radius:4px; background:#fff; margin-bottom:16px; line-height:1.9;">
             <div>
-              Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor ${formatBaDotField(absentNamesInput, 22)} Dengan Alasan ${formatBaDotField(absentReasonInput, 26)}
+              Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor ${formatBaDotField(absentNamesInput, 22)} Dengan Alasan : ${formatBaDotField(absentReasonInput, 26)}
             </div>
             <div>
               Telah dimulai Ujian ${formatBaDotField(effectiveExamName, 22)} Mata Pelajaran ${formatBaDotField(effectiveSubjectName, 26)}*) dengan kode ${formatBaDotField(effectiveSubjectCode, 20)}**)
