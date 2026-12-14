@@ -2049,30 +2049,39 @@
               </div>
               <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
                 <div style="font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
-                  <i class="fa-solid fa-user-xmark"></i> Rincian Tambahan Berita Acara (Peserta Tidak Hadir &amp; Mulai Ujian)
+                  <i class="fa-solid fa-user-xmark"></i> Rincian Tambahan Berita Acara (Ketidakhadiran &amp; Identitas Ujian)
                 </div>
                 <div class="form-grid" style="gap:8px;">
-                  <div class="form-group" style="margin-bottom:8px;">
-                    <label>Jenis / Sesi Ujian (*)</label>
-                    <input type="text" id="baExamKind" class="form-control" placeholder="Contoh: Ujian Madrasah / Penilaian Akhir / Sesi 1">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label>Pilih Siswa Tidak Hadir (Opsional)</label>
+                    <select id="baAbsentStudentPicker" class="form-control" style="padding:7px 10px; font-size:12.5px;" onchange="addSelectedAbsentStudentToBa()">
+                      <option value="">-- Pilih siswa dari daftar --</option>
+                    </select>
                   </div>
-                  <div class="form-group" style="margin-bottom:8px;">
-                    <label>Kode Ujian (**)</label>
-                    <input type="text" id="baExamCode" class="form-control" placeholder="Kosongkan agar otomatis dari Mapel/Token">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label>Nama / Nomor Siswa Tidak Hadir (Manual)</label>
+                    <input type="text" id="baAbsentNames" class="form-control" style="padding:7px 10px; font-size:12.5px;" placeholder="Contoh: Ahmad (2026001), Budi (2026003)">
                   </div>
                 </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label>Pilih Siswa Tidak Hadir dari Data Siswa (Opsional — Bisa Klik Lebih dari 1)</label>
-                  <select id="baAbsentStudentPicker" class="form-control" style="font-size:12px;" onchange="handleBaPickAbsentStudent(this)">
-                    <option value="">-- Klik untuk menambahkan siswa dari daftar kelas ujian --</option>
-                  </select>
+                <div class="form-grid" style="gap:8px;">
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label>Alasan Ketidakhadiran (Manual)</label>
+                    <input type="text" id="baAbsentReason" class="form-control" style="padding:7px 10px; font-size:12.5px;" placeholder="Contoh: Sakit / Izin / Tanpa Keterangan">
+                  </div>
+                  <div class="form-group" style="margin-bottom:6px;">
+                    <label>Jenis / Nama Ujian Dimulai (*)</label>
+                    <input type="text" id="baExamStartedLabel" class="form-control" style="padding:7px 10px; font-size:12.5px;" placeholder="Contoh: Sumatif Akhir Semester / Ujian Madrasah">
+                  </div>
                 </div>
-                <div class="form-group" style="margin-bottom:4px;">
-                  <label>Nama / Nomor Siswa yang Tidak Hadir (Isi Manual / Hasil Pilihan, Tidak Otomatis Terisi)</label>
-                  <textarea id="baAbsentStudentsInput" class="form-control" rows="2" style="min-height:58px; font-size:12.5px;" oninput="syncBaAbsentCountAuto()" placeholder="Contoh: Ahmad Fauzan (NIS: 2026001), Siti Rahmawati (NIS: 2026002)"></textarea>
-                </div>
-                <div style="font-size:11px; color:var(--text-muted);">
-                  * Jumlah peserta tidak hadir &amp; titik-titik pada Berita Acara terisi otomatis saat diisi/dipilih.
+                <div class="form-grid" style="gap:8px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Mata Pelajaran (*)</label>
+                    <input type="text" id="baSubjectLabel" class="form-control" style="padding:7px 10px; font-size:12.5px;" placeholder="Otomatis dari ujian terpilih atau isi manual">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Kode Mata Pelajaran (**)</label>
+                    <input type="text" id="baSubjectCode" class="form-control" style="padding:7px 10px; font-size:12.5px;" placeholder="Otomatis dari mapel atau isi manual">
+                  </div>
                 </div>
               </div>
               <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
@@ -7418,72 +7427,82 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
-    function parseBaAbsentItems(rawText) {
-      return String(rawText || '')
-        .split(/\r?\n|;+/)
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
-    function populateBaAbsentStudentPicker(ex) {
+    function populateBaAbsentStudentDropdown(ex) {
       const picker = document.getElementById('baAbsentStudentPicker');
       if (!picker) return;
       const clsIds = ex ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean) : [];
-      const students = (STATE.master.students || []).filter(st => {
+      const students = (STATE.master.students || []).filter(s => {
         if (!ex || clsIds.length === 0 || clsIds.includes('ALL')) return true;
-        return clsIds.includes(String(st.ClassID));
+        return clsIds.includes(String(s.ClassID));
       });
-      picker.innerHTML = '<option value="">-- Klik untuk menambahkan siswa tidak hadir (opsional) --</option>' +
+      picker.innerHTML = '<option value="">-- Pilih siswa dari daftar (opsional) --</option>' +
         students.map(st => {
-          const label = `${st.FullName} (NIS: ${st.NIS} - ${st.ClassName})`;
+          const label = `${st.FullName} (${st.NIS || st.NISN || '-'}) - ${st.ClassName || ''}`;
           return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
         }).join('');
     }
 
-    function handleBaPickAbsentStudent(selEl) {
-      if (!selEl || !selEl.value) return;
-      const picked = selEl.value;
-      const ta = document.getElementById('baAbsentStudentsInput');
-      if (ta) {
-        const current = ta.value.trim();
-        const existingItems = parseBaAbsentItems(current).flatMap(line => line.split(',').map(x => x.trim()).filter(Boolean));
-        if (!existingItems.includes(picked)) {
-          ta.value = current ? `${current}, ${picked}` : picked;
-        }
+    function addSelectedAbsentStudentToBa() {
+      const picker = document.getElementById('baAbsentStudentPicker');
+      const inputEl = document.getElementById('baAbsentNames');
+      if (!picker || !inputEl || !picker.value) return;
+      const chosen = picker.value.trim();
+      const cur = inputEl.value.trim();
+      const parts = cur ? cur.split(',').map(p => p.trim()).filter(Boolean) : [];
+      if (!parts.includes(chosen)) {
+        parts.push(chosen);
+        inputEl.value = parts.join(', ');
       }
-      selEl.value = '';
-      syncBaAbsentCountAuto();
+      picker.value = '';
     }
 
-    function syncBaAbsentCountAuto() {
-      const ta = document.getElementById('baAbsentStudentsInput');
-      const countDisp = document.getElementById('baAbsentCountAutoDisplay');
-      if (!ta) return;
-      const lines = parseBaAbsentItems(ta.value);
-      const items = lines.flatMap(line => line.split(',').map(x => x.trim()).filter(Boolean));
-      if (countDisp) countDisp.textContent = `${items.length} Orang`;
+    function countAbsentStudentsFromText(absentNamesStr, attText) {
+      const cleanNames = String(absentNamesStr || '').trim();
+      if (cleanNames) {
+        const items = cleanNames.split(',').map(s => s.trim()).filter(Boolean);
+        return items.length;
+      }
+      const m = String(attText || '').match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) {
+        const diff = parseInt(m[2], 10) - parseInt(m[1], 10);
+        if (!isNaN(diff) && diff >= 0) return diff;
+      }
+      return 0;
+    }
+
+    function formatBaDotField(val, minDots = 18) {
+      const v = String(val || '').trim();
+      if (v) return `<strong>${escapeHtml(v)}</strong>`;
+      return '.'.repeat(minDots);
     }
 
     function prefillBeritaAcaraFields() {
       const examId = document.getElementById('printBaExamSelect').value;
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      populateBaAbsentStudentPicker(ex || null);
+      populateBaAbsentStudentDropdown(ex);
       if (!ex) return;
       const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
       const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
       const attended = ex.CompletedCount || 0;
       const attEl = document.getElementById('baAttendanceCount');
       if (attEl) attEl.value = `${attended} / ${totalReg}`;
-      const kindEl = document.getElementById('baExamKind');
-      if (kindEl && !kindEl.value.trim()) {
-        kindEl.value = ex.ExamTitle || 'Ujian Berbasis Komputer';
+
+      const examLblEl = document.getElementById('baExamStartedLabel');
+      if (examLblEl && !examLblEl.value.trim()) {
+        examLblEl.value = ex.ExamTitle || '';
       }
-      const codeEl = document.getElementById('baExamCode');
-      if (codeEl && !codeEl.value.trim()) {
-        const subj = (STATE.master.subjects || []).find(sb => String(sb.SubjectID) === String(ex.SubjectID) || String(sb.SubjectName) === String(ex.SubjectName));
-        codeEl.value = (subj && subj.SubjectCode) ? subj.SubjectCode : (ex.Token || ex.ExamID || '');
+      const subjLblEl = document.getElementById('baSubjectLabel');
+      if (subjLblEl) {
+        subjLblEl.value = ex.SubjectName || '';
       }
-      syncBaAbsentCountAuto();
+      const subjCodeEl = document.getElementById('baSubjectCode');
+      if (subjCodeEl) {
+        const matchedSubj = (STATE.master.subjects || []).find(sub =>
+          String(sub.SubjectID) === String(ex.SubjectID) ||
+          String(sub.SubjectName || '').toLowerCase() === String(ex.SubjectName || '').toLowerCase()
+        );
+        subjCodeEl.value = (matchedSubj && matchedSubj.SubjectCode) ? matchedSubj.SubjectCode : (ex.SubjectCode || '');
+      }
     }
 
     function generateBeritaAcaraPreview() {
@@ -7500,29 +7519,27 @@
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
+      const absentNamesInput = document.getElementById('baAbsentNames') ? document.getElementById('baAbsentNames').value.trim() : '';
+      const absentReasonInput = document.getElementById('baAbsentReason') ? document.getElementById('baAbsentReason').value.trim() : '';
+      const examStartedInput = document.getElementById('baExamStartedLabel') ? document.getElementById('baExamStartedLabel').value.trim() : '';
+      const subjectInput = document.getElementById('baSubjectLabel') ? document.getElementById('baSubjectLabel').value.trim() : '';
+      const subjectCodeInput = document.getElementById('baSubjectCode') ? document.getElementById('baSubjectCode').value.trim() : '';
+
+      const absentCount = countAbsentStudentsFromText(absentNamesInput, attText);
+      const effectiveExamName = examStartedInput || ex.ExamTitle || '';
+      const effectiveSubjectName = subjectInput || ex.SubjectName || '';
+      let effectiveSubjectCode = subjectCodeInput;
+      if (!effectiveSubjectCode) {
+        const matchedSubj = (STATE.master.subjects || []).find(sub =>
+          String(sub.SubjectID) === String(ex.SubjectID) ||
+          String(sub.SubjectName || '').toLowerCase() === String(effectiveSubjectName).toLowerCase()
+        );
+        effectiveSubjectCode = (matchedSubj && matchedSubj.SubjectCode) ? matchedSubj.SubjectCode : (ex.SubjectCode || '');
+      }
+
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const cleanCity = getCleanSchoolCity();
       const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
-
-      const rawAbsent = document.getElementById('baAbsentStudentsInput') ? document.getElementById('baAbsentStudentsInput').value.trim() : '';
-      const absentLines = parseBaAbsentItems(rawAbsent);
-      const absentEntries = absentLines.flatMap(line => line.split(',').map(x => x.trim()).filter(Boolean));
-      const absentCount = absentEntries.length;
-
-      const subjObj = (STATE.master.subjects || []).find(sb => String(sb.SubjectID) === String(ex.SubjectID) || String(sb.SubjectName) === String(ex.SubjectName));
-      const examKindInput = document.getElementById('baExamKind') ? document.getElementById('baExamKind').value.trim() : '';
-      const examCodeInput = document.getElementById('baExamCode') ? document.getElementById('baExamCode').value.trim() : '';
-
-      const examKindText = examKindInput || ex.ExamTitle || '............................................';
-      const subjectText = ex.SubjectName || '............................................';
-      const examCodeText = examCodeInput || (subjObj && subjObj.SubjectCode) || ex.Token || ex.ExamID || '........................';
-
-      const absentNamesLine1 = absentEntries.length > 0
-        ? escapeHtml(absentEntries.join(', '))
-        : '........................................................................................';
-      const absentNamesLine2 = absentLines.length > 1
-        ? `<div style="margin-top:4px; padding-left:176px;">${escapeHtml(absentLines.slice(1).join(' / '))}</div>`
-        : `<div style="margin-top:4px; padding-left:176px;">........................................................................................</div>`;
 
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
@@ -7533,18 +7550,20 @@
           </p>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px;">
             <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(effectiveSubjectName || '-')}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
           </table>
-          <div style="border:1px solid #000; padding:10px 12px; margin-bottom:14px; font-size:12.5px; line-height:1.8; background:#fff;">
-  <div style="white-space:pre-wrap;">Jumlah Peserta yang Tidak Hadir&#9;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor${absentDetailHtml}</div>
-  
-  <div style="margin-top:6px;">Telah dimulai Ujian <strong>${escapeHtml(examKindText)}</strong> Mata Pelajaran <strong>${escapeHtml(subjectText)}</strong>*) dengan kode <strong>${escapeHtml(examCodeText)}</strong>**)</div>
-  <div style="font-size:10.5px; color:#334155; margin-top:6px;">*) Diisi sesuai jenis/sesi ujian yang berlangsung &nbsp;&nbsp; **) Diisi sesuai kode mata pelajaran / kode ujian</div>
-</div>
+          <div style="border:1px solid #000; padding:10px 12px; border-radius:4px; background:#fff; margin-bottom:16px; line-height:1.9;">
+            <div>
+              Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor ${formatBaDotField(absentNamesInput, 22)} Dengan Alasan ${formatBaDotField(absentReasonInput, 26)}
+            </div>
+            <div>
+              Telah dimulai Ujian ${formatBaDotField(effectiveExamName, 22)} Mata Pelajaran ${formatBaDotField(effectiveSubjectName, 26)}*) dengan kode ${formatBaDotField(effectiveSubjectCode, 20)}**)
+            </div>
+          </div>
           <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
