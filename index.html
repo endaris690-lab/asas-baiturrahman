@@ -2067,6 +2067,21 @@
                 <label>Catatan Kejadian Selama Ujian</label>
                 <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
               </div>
+              <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
+                <div style="font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:8px;">
+                  <i class="fa-solid fa-user-xmark"></i> Peserta Tidak Hadir (Pilih / Isi Manual)
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label style="font-size:11.5px;">Pilih Siswa Tidak Hadir (Bisa Pilih Lebih dari Satu)</label>
+                  <select id="baAbsentStudentSelect" class="form-control" multiple size="4" style="min-height:82px; font-size:12px;" onchange="syncBaAbsentInputFromSelect()">
+                  </select>
+                  <small style="font-size:11px; color:var(--text-muted);">Gunakan Ctrl/Cmd atau klik untuk memilih siswa. Kosongkan jika diisi manual.</small>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:11.5px;">Nama / Nomor Siswa Tidak Hadir (Isi Manual / Terisi dari Pilihan)</label>
+                  <input type="text" id="baAbsentManualNames" class="form-control" style="font-size:12px;" placeholder="Contoh: Ahmad Fauzan (2026001), Siti (2026002)">
+                </div>
+              </div>
               <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
               </button>
@@ -7410,8 +7425,93 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
+    function populateBaAbsentStudentOptions(examId) {
+      const sel = document.getElementById('baAbsentStudentSelect');
+      if (!sel) return;
+      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
+      const clsIds = ex ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean) : [];
+      const students = (STATE.master.students || []).filter(s => {
+        if (!ex || clsIds.length === 0 || clsIds.includes('ALL')) return true;
+        return clsIds.includes(String(s.ClassID));
+      });
+      sel.innerHTML = students.map(st => {
+        const label = `${st.FullName} (${st.NIS || st.NISN || '-'}) - ${st.ClassName || ''}`.trim();
+        const valStr = `${st.FullName} (${st.NIS || st.NISN || '-'})`;
+        return `<option value="${escapeHtml(valStr)}" data-sid="${escapeHtml(String(st.StudentID || ''))}" data-name="${escapeHtml(String(st.FullName || ''))}" data-nis="${escapeHtml(String(st.NIS || ''))}">${escapeHtml(label)}</option>`;
+      }).join('');
+    }
+
+    function syncBaAbsentInputFromSelect() {
+      const sel = document.getElementById('baAbsentStudentSelect');
+      const manInp = document.getElementById('baAbsentManualNames');
+      if (!sel || !manInp) return;
+      const picked = Array.from(sel.selectedOptions).map(opt => opt.value).filter(Boolean);
+      if (picked.length > 0) {
+        manInp.value = picked.join(', ');
+      }
+    }
+
+    function collectAttendanceKeteranganFromMenu(examId) {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const savedMap = loadSavedAttendanceNotes(examId, clsId);
+      const allSaved = {};
+
+      // Kumpulkan semua catatan tersimpan dari localStorage (lintas kelas/ujian)
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf('CBT_PRO_ATT_NOTES_') === 0) {
+            const parts = k.replace('CBT_PRO_ATT_NOTES_', '').split('_');
+            const kExam = parts[0] || 'ALL';
+            if (kExam === 'ALL' || !examId || String(kExam) === String(examId)) {
+              const parsed = JSON.parse(localStorage.getItem(k) || '{}') || {};
+              Object.keys(parsed).forEach(sid => {
+                if (parsed[sid]) allSaved[String(sid)] = parsed[sid];
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      Object.keys(savedMap).forEach(sid => {
+        if (savedMap[sid]) allSaved[String(sid)] = savedMap[sid];
+      });
+
+      // Jika tabel preview daftar hadir sedang tampil di layar, ambil nilai live terbaru
+      document.querySelectorAll('#printArea tr.att-data-row').forEach(row => {
+        const sel = row.querySelector('select.att-note-select');
+        const customInp = row.querySelector('input.att-custom-note-input');
+        if (!sel) return;
+        const sid = String(sel.getAttribute('data-sid') || '');
+        const val = sel.value === '__CUSTOM__' ? (customInp ? customInp.value.trim() : '') : sel.value.trim();
+        if (sid) {
+          if (val) allSaved[sid] = val;
+          else delete allSaved[sid];
+        }
+      });
+
+      const studentById = {};
+      (STATE.master.students || []).forEach(st => {
+        studentById[String(st.StudentID)] = st;
+      });
+
+      const absentEntries = [];
+      Object.keys(allSaved).forEach(sid => {
+        const note = String(allSaved[sid] || '').trim();
+        if (!note) return;
+        const norm = note.toLowerCase();
+        if (norm === 'hadir' || norm === 'h') return;
+        const st = studentById[sid];
+        const ident = st ? `${st.FullName}${st.NIS ? ' (' + st.NIS + ')' : ''}` : `ID ${sid}`;
+        absentEntries.push(`${ident}: ${note}`);
+      });
+
+      return absentEntries;
+    }
+
     function prefillBeritaAcaraFields() {
       const examId = document.getElementById('printBaExamSelect').value;
+      populateBaAbsentStudentOptions(examId);
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       if (!ex) return;
       const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -7439,6 +7539,50 @@
       const cleanCity = getCleanSchoolCity();
       const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
 
+      // Nama/Nomor siswa tidak hadir: dipilih atau diisi manual (tidak otomatis terisi)
+      const sel = document.getElementById('baAbsentStudentSelect');
+      const manInp = document.getElementById('baAbsentManualNames');
+      const selectedOpts = sel ? Array.from(sel.selectedOptions).map(o => o.value).filter(Boolean) : [];
+      const manualText = manInp ? manInp.value.trim() : '';
+      const absentNamesText = manualText || (selectedOpts.length > 0 ? selectedOpts.join(', ') : '');
+
+      // Keterangan otomatis dari siswa yang tidak hadir dari menu daftar hadir
+      const attAbsentList = collectAttendanceKeteranganFromMenu(examId);
+      let keteranganText = attAbsentList.length > 0 ? attAbsentList.join('; ') : '';
+
+      // Jika siswa dipilih/diisi manual namun belum ada keterangan di daftar hadir, cocokkan jika ada
+      if (!keteranganText && absentNamesText) {
+        const allSavedMap = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.indexOf('CBT_PRO_ATT_NOTES_') === 0) {
+              Object.assign(allSavedMap, JSON.parse(localStorage.getItem(k) || '{}') || {});
+            }
+          }
+        } catch (e) {}
+        const matchedNotes = [];
+        (STATE.master.students || []).forEach(st => {
+          const nVal = allSavedMap[String(st.StudentID)];
+          if (nVal && absentNamesText.toLowerCase().indexOf(String(st.FullName || '').toLowerCase()) !== -1) {
+            matchedNotes.push(`${st.FullName}: ${nVal}`);
+          }
+        });
+        if (matchedNotes.length > 0) keteranganText = matchedNotes.join('; ');
+      }
+
+      // Hitung jumlah peserta tidak hadir otomatis dari daftar nama/keterangan
+      const parsedAbsentItems = absentNamesText
+        ? absentNamesText.split(',').map(x => x.trim()).filter(Boolean)
+        : (attAbsentList.length > 0 ? attAbsentList : []);
+      const absentCountText = parsedAbsentItems.length > 0 ? String(parsedAbsentItems.length) : '0';
+
+      const displayAbsentNames = absentNamesText ? escapeHtml(absentNamesText) : '……………………………';
+      const displayKeterangan = keteranganText ? escapeHtml(keteranganText) : '……………………………';
+      const examJenisText = escapeHtml(ex.ExamTitle || '……………………………');
+      const examMapelText = escapeHtml(ex.SubjectName || '……………………………');
+      const examKodeText = escapeHtml(ex.ExamID || ex.Token || '……………………………');
+
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
         <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
@@ -7454,6 +7598,10 @@
             <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
           </table>
+          <div style="border:1px solid #000; padding:10px 12px; margin-bottom:14px; background:#fff; font-size:12.5px; line-height:1.85;">
+            <div>Jumlah Peserta yang Tidak Hadir : <strong>${escapeHtml(absentCountText)}</strong> Orang, yaitu Nama/Nomor <strong>${displayAbsentNames}</strong> Dengan Keterangan : <strong>${displayKeterangan}</strong></div>
+            <div>Telah dimulai Ujian <strong>${examJenisText}</strong> Mata Pelajaran <strong>${examMapelText}</strong>*) dengan kode <strong>${examKodeText}</strong>**)</div>
+          </div>
           <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
