@@ -2758,7 +2758,7 @@
 
     function applySchoolBranding() {
       const s = STATE.settings || {};
-      const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
+      const name = s.SCHOOL_NAME || 'MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN';
       const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
@@ -7401,31 +7401,31 @@
       if (attEl) attEl.value = `${attended} / ${totalReg}`;
     }
 
-    function generateBeritaAcaraPreview() {
-      const examId = document.getElementById('printBaExamSelect').value;
-      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      if (!ex) {
-        showToast('Pilih jadwal ujian terlebih dahulu untuk membuat Berita Acara.', 'warning');
-        return;
-      }
-      const s = STATE.settings || {};
-      const tzLabel = s.TIMEZONE || 'WIB';
-      const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
-      const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
-      const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
-      const notes = document.getElementById('baNotes').value.trim() || '-';
-      const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
-      const cleanCity = getCleanSchoolCity();
-      const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
+   function generateBeritaAcaraPreview() {
+  const examId = document.getElementById('printBaExamSelect').value;
+  const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
+  if (!ex) {
+    showToast('Pilih jadwal ujian terlebih dahulu untuk membuat Berita Acara.', 'warning');
+    return;
+  }
+  const s = STATE.settings || {};
+  const tzLabel = s.TIMEZONE || 'WIB';
+  const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
+  const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
+  const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
+  const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
+  const notes = document.getElementById('baNotes').value.trim() || '-';
+  const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
+  const cleanCity = getCleanSchoolCity();
+  const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
 
-      document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
-        <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
-          <p style="margin-bottom:12px;">
-            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
-            telah diselenggarakan Ujian Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
-          </p>
+  document.getElementById('printArea').innerHTML = `
+    ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRSAH BERBASIS KOMPUTER')}
+    <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
+      <p style="margin-bottom:12px;">
+        Pada hari ini, tanggal <strong>${escapeHtml(formatTanggalID(ex.ExamDate))}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+        telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
+      </p>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
             <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
@@ -7485,7 +7485,7 @@
 
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN BERBASIS KOMPUTER')}
+        ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
         <table style="width:100%; font-size:12px; margin-bottom:12px;">
           <tr>
             <td><strong>Nama Ujian:</strong> ${ex ? escapeHtml(ex.ExamTitle) : '-'}</td>
