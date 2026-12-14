@@ -7453,6 +7453,38 @@
       return absentList;
     }
 
+    function formatTanggalBulanTahunIndo(dateStr) {
+      if (!dateStr) return '-';
+      const raw = String(dateStr).trim();
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const matchIso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (matchIso) {
+        const day = parseInt(matchIso[3], 10);
+        const monthIdx = parseInt(matchIso[2], 10) - 1;
+        const year = matchIso[1];
+        if (monthIdx >= 0 && monthIdx < 12) {
+          return `${day} ${months[monthIdx]} ${year}`;
+        }
+      }
+      const matchDmy = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if (matchDmy) {
+        const day = parseInt(matchDmy[1], 10);
+        const monthIdx = parseInt(matchDmy[2], 10) - 1;
+        const year = matchDmy[3];
+        if (monthIdx >= 0 && monthIdx < 12) {
+          return `${day} ${months[monthIdx]} ${year}`;
+        }
+      }
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getDate()} ${months[parsed.getMonth()]} ${parsed.getFullYear()}`;
+      }
+      return raw;
+    }
+
     function generateBeritaAcaraPreview() {
       const examId = document.getElementById('printBaExamSelect').value;
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
@@ -7470,11 +7502,12 @@
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const cleanCity = getCleanSchoolCity();
       const cityPrefix = cleanCity ? (escapeHtml(cleanCity) + ', ') : '';
+      const formattedExamDate = formatTanggalBulanTahunIndo(ex.ExamDate);
 
       const absentStudents = getAbsentStudentsFromAttendanceList();
       const absentCountText = absentStudents.length > 0 ? String(absentStudents.length) : '……………..';
       const absentNamesText = absentStudents.length > 0
-        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nis)})`).join(', ')
+        ? absentStudents.map(a => `${escapeHtml(a.name)} (${escapeHtml(a.nis)})`).join(' - ')
         : '…………….';
       const absentReasonsText = absentStudents.length > 0
         ? absentStudents.map(a => `${escapeHtml(a.name)}: ${escapeHtml(a.keterangan)}`).join(' - ')
@@ -7493,13 +7526,13 @@
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
         <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
           <p style="margin-bottom:12px;">
-            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+            Pada hari ini, tanggal <strong>${escapeHtml(formattedExamDate)}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
             telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
           </p>
           <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
             <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(formattedExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
@@ -7521,7 +7554,7 @@
             <div><strong>${escapeHtml(procName)}</strong></div>
           </div>
           <div style="text-align:center; width:210px;">
-            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
+            <div>${cityPrefix}${escapeHtml(formattedExamDate)}</div>
             <div>Pengawas Ruang,</div>
             <div style="height:44px;"></div>
             <div><strong>${escapeHtml(supName)}</strong></div>
