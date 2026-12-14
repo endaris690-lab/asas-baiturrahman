@@ -27,10 +27,10 @@
 
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-light: #dbeafe;
-      --secondary: #0284c7;
+      --primary: #047857;
+      --primary-dark: #064e3b;
+      --primary-light: #d1fae5;
+      --secondary: #059669;
       --success: #16a34a;
       --success-light: #dcfce7;
       --warning: #d97706;
@@ -123,7 +123,7 @@
     /* ================= HALAMAN LOGIN ================= */
     .login-wrapper {
       min-height: 100vh;
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0284c7 100%);
+      background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #0d9488 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -200,7 +200,7 @@
     }
     .sidebar-brand-text span {
       font-size: 11px;
-      color: #93c5fd;
+      color: #6ee7b7;
       display: block;
       margin-top: 2px;
     }
@@ -213,7 +213,7 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: #93c5fd;
+      color: #6ee7b7;
       padding: 10px 12px 6px;
       font-weight: 700;
     }
@@ -451,7 +451,7 @@
     .form-control:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
     }
     textarea.form-control { min-height: 90px; resize: vertical; }
 
@@ -658,7 +658,7 @@
       transition: all 0.15s;
     }
     .option-choice-card:hover {
-      border-color: #93c5fd;
+      border-color: #6ee7b7;
       background: #f8fafc;
     }
     .option-choice-card.selected {
@@ -1144,7 +1144,7 @@
             </form>
           </div>
           <!-- BACKUP & RESTORE UNIVERSAL (v5.2) -->
-          <div class="card" style="margin-top:20px; border:1px solid #bfdbfe; background:linear-gradient(135deg,#f8fafc,#eff6ff);">
+          <div class="card" style="margin-top:20px; border:1px solid #a7f3d0; background:linear-gradient(135deg,#f8fafc,#ecfdf5);">
             <div class="card-header">
               <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (Migrasi Lintas 4 Mode)</div>
             </div>
@@ -1893,7 +1893,7 @@
           </div>
 
           <div class="form-grid" style="margin-bottom:18px;">
-            <div class="card" style="margin-bottom:0; background:linear-gradient(135deg,#eff6ff,#ffffff); border-color:#bfdbfe;">
+            <div class="card" style="margin-bottom:0; background:linear-gradient(135deg,#ecfdf5,#ffffff); border-color:#a7f3d0;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="font-weight:800; color:var(--primary-dark);"><i class="fa-solid fa-key"></i> Token Ujian (Rotasi 5 Menit)</div>
                 <span id="monTokenStatusBadge" class="badge badge-gray">NONAKTIF</span>
@@ -2077,7 +2077,7 @@
         <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo" style="width:38px; height:38px; border-radius:8px; background:#fff; padding:3px;">
         <div>
           <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO SEKOLAH</div>
-          <div id="studentTopSub" style="font-size:11.5px; color:#93c5fd;">Portal Peserta Ujian</div>
+          <div id="studentTopSub" style="font-size:11.5px; color:#6ee7b7;">Portal Peserta Ujian</div>
         </div>
       </div>
       <div style="display:flex; align-items:center; gap:12px;">
@@ -2092,7 +2092,7 @@
     </header>
 
     <div class="content-container" style="max-width:1140px;">
-      <div class="card" style="background:linear-gradient(135deg, #1e3a8a, #1d4ed8); color:#fff; border:none;">
+      <div class="card" style="background:linear-gradient(135deg, #064e3b, #047857); color:#fff; border:none;">
         <h2 id="studentWelcomeTitle" style="font-size:20px; font-weight:800; margin-bottom:4px;">Selamat Datang, Peserta!</h2>
         <p id="studentWelcomeMeta" style="font-size:13.5px; color:#dbeafe;">Pastikan koneksi internet stabil dan periksa jadwal ujian yang tersedia untuk kelas Anda di bawah ini.</p>
       </div>
@@ -2135,7 +2135,7 @@
     <header class="exam-header">
       <div>
         <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN SEKOLAH</div>
-        <div id="runnerStudentIdentity" style="font-size:12px; color:#bfdbfe;">Peserta: -</div>
+        <div id="runnerStudentIdentity" style="font-size:12px; color:#a7f3d0;">Peserta: -</div>
       </div>
       <div style="display:flex; align-items:center; gap:14px;">
         <div id="cheatWarningBadge" class="hidden" style="font-size:12px; background:#fef3c7; color:#92400e; font-weight:700; padding:6px 12px; border-radius:8px;">
@@ -3399,7 +3399,7 @@
         </head>
         <body>
           <div class="no-print-btn" style="margin-bottom:14px; text-align:right;">
-            <button onclick="window.print()" style="padding:8px 16px; background:#1d4ed8; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Simpan / Cetak PDF</button>
+            <button onclick="window.print()" style="padding:8px 16px; background:#047857; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Simpan / Cetak PDF</button>
           </div>
           ${htmlContent}
           <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
