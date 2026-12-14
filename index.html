@@ -7540,8 +7540,8 @@
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
           </table>
           <div style="border:1px solid #000; padding:10px 12px; margin-bottom:14px; font-size:12.5px; line-height:1.8; background:#fff;">
-            <div style="white-space:pre-wrap;">Jumlah Peserta yang Tidak Hadir&#9;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesLine1}</strong></div>
-            ${absentNamesLine2}
+            <div style="white-space:pre-wrap;">Jumlah Peserta yang Tidak Hadir&#9;: <strong>${absentCount}</strong> Orang, yaitu Nama/Nomor <strong>${absentCount === 0 ? "" : absentNamesLine1}</strong></div>
+            
             <div style="margin-top:6px;">Telah dimulai Ujian <strong>${escapeHtml(examKindText)}</strong> Mata Pelajaran <strong>${escapeHtml(subjectText)}</strong>*) dengan kode <strong>${escapeHtml(examCodeText)}</strong>**)</div>
             <div style="font-size:10.5px; color:#334155; margin-top:6px;">*) Diisi sesuai jenis/sesi ujian yang berlangsung &nbsp;&nbsp; **) Diisi sesuai kode mata pelajaran / kode ujian</div>
           </div>
