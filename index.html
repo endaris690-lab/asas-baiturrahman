@@ -2096,7 +2096,7 @@
               </div>
               <div class="form-group">
                 <label>Pilih Kelas</label>
-                <select id="printAttClassSelect" class="form-control">
+                <select id="printAttClassSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
                   <option value="">-- Semua Kelas --</option>
                 </select>
               </div>
@@ -7619,15 +7619,42 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
+    function getAttendanceSummaryFromList() {
+      const clsId = document.getElementById('printAttClassSelect') ? document.getElementById('printAttClassSelect').value : '';
+      const examId = document.getElementById('printBaExamSelect') ? document.getElementById('printBaExamSelect').value : '';
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
+      const allowedClsIds = ex
+        ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean)
+        : [];
+
+      let targetStudents = STATE.master.students || [];
+      if (clsId) {
+        targetStudents = targetStudents.filter(st => String(st.ClassID) === String(clsId));
+      } else if (allowedClsIds.length > 0 && !allowedClsIds.includes('ALL')) {
+        targetStudents = targetStudents.filter(st => allowedClsIds.includes(String(st.ClassID)));
+      }
+
+      const notesMap = window._attendanceNotesMap || {};
+      const totalStudents = targetStudents.length;
+      let absentCount = 0;
+      targetStudents.forEach(st => {
+        const ket = String(notesMap[String(st.StudentID)] || '').trim();
+        if (ket) absentCount++;
+      });
+
+      const presentCount = Math.max(0, totalStudents - absentCount);
+      return {
+        total: totalStudents,
+        present: presentCount,
+        absent: absentCount,
+        formatted: `${presentCount}/${totalStudents}`
+      };
+    }
+
     function prefillBeritaAcaraFields() {
-      const examId = document.getElementById('printBaExamSelect').value;
-      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      if (!ex) return;
-      const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
-      const attended = ex.CompletedCount || 0;
+      const summary = getAttendanceSummaryFromList();
       const attEl = document.getElementById('baAttendanceCount');
-      if (attEl) attEl.value = `${attended} / ${totalReg}`;
+      if (attEl) attEl.value = summary.formatted;
     }
 
     function getAbsentStudentsFromAttendanceList() {
@@ -7672,7 +7699,8 @@
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
+      const baAttEl = document.getElementById('baAttendanceCount');
+      const attText = (baAttEl && baAttEl.value.trim()) ? baAttEl.value.trim() : getAttendanceSummaryFromList().formatted;
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
@@ -7801,6 +7829,7 @@
         }
       });
       updateAttendanceStatusSummary(list);
+      prefillBeritaAcaraFields();
       showToast(val ? `Keterangan "${val}" diterapkan ke ${list.length} siswa.` : `Keterangan dikosongkan untuk ${list.length} siswa.`, 'success');
       if (!document.getElementById('printPreviewWrapper').classList.contains('hidden')) {
         generateAttendanceSheetPreview();
@@ -7887,6 +7916,7 @@
       });
       closeUniversalModal();
       updateAttendanceStatusSummary();
+      prefillBeritaAcaraFields();
       showToast('Keterangan daftar hadir berhasil disimpan.', 'success');
       if (!document.getElementById('printPreviewWrapper').classList.contains('hidden')) {
         generateAttendanceSheetPreview();
@@ -7904,6 +7934,7 @@
       }
 
       updateAttendanceStatusSummary(list);
+      prefillBeritaAcaraFields();
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const rowsHtml = list.map((st, idx) => {
