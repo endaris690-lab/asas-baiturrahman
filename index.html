@@ -974,17 +974,19 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <!-- Ganti src #sidebarLogo1 di bawah ini jika ingin memakai logo lain pada menu sebelah kiri (Nomor 1) -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri">
-        <div class="sidebar-brand-text">
-          <h2 id="sidebarSchoolName1">SIAP-US MADRASAH</h2>
-          <span id="sidebarAcademicYear1">TP 2026/2027 - Ganjil</span>
-        </div>
+      <div class="sidebar-brand" style="justify-content:center; padding:16px 14px;">
+        <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:52px; height:52px;">
       </div>
 
       <nav class="sidebar-nav">
         <div class="nav-section-label">Menu Utama</div>
+        <div id="sidebarLogoUploadBox" style="margin:4px 6px 10px; padding:8px 10px; background:rgba(255,255,255,0.07); border:1px dashed rgba(110,231,183,0.45); border-radius:9px;">
+          <label for="sidebarLogoFileInput" style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:11.5px; font-weight:600; color:#d1fae5; cursor:pointer;">
+            <i class="fa-solid fa-upload"></i> Upload Logo
+          </label>
+          <input type="file" id="sidebarLogoFileInput" accept="image/*" style="display:none;" onchange="handleSidebarLogoUpload(event)">
+        </div>
         <button class="nav-btn active" data-tab="tabDashboard" onclick="switchTeacherTab('tabDashboard')">
           <i class="fa-solid fa-chart-pie"></i> Dashboard Utama
         </button>
@@ -2830,6 +2832,43 @@
       });
     }
 
+    const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
+    function applySavedSidebarLogo() {
+      const sideLogo1 = document.getElementById('sidebarLogo1');
+      if (!sideLogo1) return;
+      const saved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY);
+      if (saved) {
+        sideLogo1.dataset.customLogo = '1';
+        sideLogo1.src = saved;
+      }
+    }
+    function handleSidebarLogoUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (PNG, JPG, WEBP, SVG) untuk logo.', 'warning');
+        event.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e && e.target ? e.target.result : '';
+        if (!dataUrl) return;
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        if (sideLogo1) {
+          sideLogo1.dataset.customLogo = '1';
+          sideLogo1.src = dataUrl;
+        }
+        try {
+          localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, dataUrl);
+        } catch (err) {}
+        showToast('Logo menu sebelah kiri berhasil diganti.', 'success');
+        event.target.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+    document.addEventListener('DOMContentLoaded', applySavedSidebarLogo);
+
     /* ================= INISIALISASI SAAT HALAMAN DIMUAT ================= */
     window.addEventListener('DOMContentLoaded', async () => {
       if (STATE.token) {
@@ -2866,9 +2905,15 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
+      const savedSideLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO_LEFT') || '';
       const sideLogo1 = document.getElementById('sidebarLogo1');
-      if (sideLogo1 && !sideLogo1.dataset.customLogo) {
-        sideLogo1.src = logo;
+      if (sideLogo1) {
+        if (savedSideLogo) {
+          sideLogo1.dataset.customLogo = '1';
+          sideLogo1.src = savedSideLogo;
+        } else if (!sideLogo1.dataset.customLogo) {
+          sideLogo1.src = logo;
+        }
       }
       const sideName1 = document.getElementById('sidebarSchoolName1');
       if (sideName1) sideName1.textContent = name;
