@@ -179,22 +179,20 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-  padding: 20px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.sidebar-brand img {
-  width: 88px;
-  height: 88px;
-  border-radius: 14px;
-  background: #fff;
-  padding: 5px;
-  object-fit: contain;
-}
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sidebar-brand img {
+      width:150px;
+      height: 150px;
+      border-radius: 100px;
+      background: #fff;
+      padding: 6px;
+      object-fit: contain;
+    }
     .sidebar-brand-text h2 {
       font-size: 15px;
       font-weight: 800;
@@ -976,19 +974,13 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-     <div class="sidebar-brand" style="justify-content:center; padding:20px 14px;">
+      <div class="sidebar-brand" style="justify-content:center; padding:16px 14px;">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-       <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:150px; height:150px; border-radius:14px; padding:5px;">
-</div>
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:150px; height:150px;">
+      </div>
 
       <nav class="sidebar-nav">
         <div class="nav-section-label">Menu Utama</div>
-        <div id="sidebarLogoUploadBox" style="margin:4px 6px 10px; padding:8px 10px; background:rgba(255,255,255,0.07); border:1px dashed rgba(110,231,183,0.45); border-radius:9px;">
-          <label for="sidebarLogoFileInput" style="display:flex; align-items:center; justify-content:center; gap:6px; font-size:11.5px; font-weight:600; color:#d1fae5; cursor:pointer;">
-            <i class="fa-solid fa-upload"></i> Upload Logo
-          </label>
-          <input type="file" id="sidebarLogoFileInput" accept="image/*" style="display:none;" onchange="handleSidebarLogoUpload(event)">
-        </div>
         <button class="nav-btn active" data-tab="tabDashboard" onclick="switchTeacherTab('tabDashboard')">
           <i class="fa-solid fa-chart-pie"></i> Dashboard Utama
         </button>
@@ -1219,6 +1211,20 @@
               <div class="form-group">
                 <label>Unggah Logo Baru dari Komputer (PNG/JPG - Tersimpan Otomatis ke Supabase Storage)</label>
                 <input type="file" id="setLogoFileInput" class="form-control" accept="image/*">
+              </div>
+              <div class="form-group" style="background:#f8fafc; padding:12px 14px; border-radius:8px; border:1px dashed var(--border);">
+                <label for="sidebarLogoFileInput" style="display:flex; align-items:center; gap:6px;">
+                  <i class="fa-solid fa-upload"></i> Upload / Ganti Logo Menu Sebelah Kiri (Sidebar)
+                </label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px;">
+                  <input type="file" id="sidebarLogoFileInput" class="form-control" accept="image/*" onchange="handleSidebarLogoUpload(event)" style="flex:1; min-width:220px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetSidebarLogo()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset ke Logo Sekolah
+                  </button>
+                </div>
+                <small style="color:var(--text-muted); display:block; margin-top:6px;">
+                  Logo ini khusus tampil di panel navigasi sebelah kiri dan tersimpan di browser perangkat ini.
+                </small>
               </div>
               <div style="margin-top:16px;">
                 <button type="submit" class="btn btn-primary">
@@ -2868,6 +2874,20 @@
         event.target.value = '';
       };
       reader.readAsDataURL(file);
+    }
+    function resetSidebarLogo() {
+      try {
+        localStorage.removeItem(SIDEBAR_LOGO_STORAGE_KEY);
+      } catch (err) {}
+      const sideLogo1 = document.getElementById('sidebarLogo1');
+      const fileInput = document.getElementById('sidebarLogoFileInput');
+      if (fileInput) fileInput.value = '';
+      if (sideLogo1) {
+        delete sideLogo1.dataset.customLogo;
+        const s = STATE.settings || {};
+        sideLogo1.src = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+      }
+      showToast('Logo menu sebelah kiri dikembalikan ke logo sekolah.', 'success');
     }
     document.addEventListener('DOMContentLoaded', applySavedSidebarLogo);
 
