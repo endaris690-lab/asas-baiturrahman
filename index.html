@@ -1223,7 +1223,7 @@
                   </button>
                 </div>
                 <small style="color:var(--text-muted); display:block; margin-top:6px;">
-                  Logo ini khusus tampil di panel navigasi sebelah kiri dan tersimpan di browser perangkat ini.
+                  Logo ini khusus tampil di panel navigasi sebelah kiri atas untuk Admin dan seluruh Dewan Guru (tersimpan otomatis ke server).
                 </small>
               </div>
               <div style="margin-top:16px;">
@@ -2841,22 +2841,37 @@
     }
 
     const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
+    function getEffectiveSidebarLogoUrl() {
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      if (cfg && cfg.sideLogo) return cfg.sideLogo;
+      const localSaved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY) || '';
+      if (localSaved) return localSaved;
+      return (STATE.settings && STATE.settings.SCHOOL_LOGO)
+        ? STATE.settings.SCHOOL_LOGO
+        : 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+    }
     function applySavedSidebarLogo() {
       const sideLogo1 = document.getElementById('sidebarLogo1');
       if (!sideLogo1) return;
-      const saved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY);
+      const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverSideLogo = (cfg && cfg.sideLogo) ? cfg.sideLogo : '';
+      const localSaved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY) || '';
       const schoolLogo = (STATE.settings && STATE.settings.SCHOOL_LOGO)
         ? STATE.settings.SCHOOL_LOGO
         : 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
-      if (saved) {
+      if (serverSideLogo) {
         sideLogo1.dataset.customLogo = '1';
-        sideLogo1.src = saved;
+        sideLogo1.src = serverSideLogo;
+        try { localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, serverSideLogo); } catch (err) {}
+      } else if (localSaved && !STATE.settings) {
+        sideLogo1.dataset.customLogo = '1';
+        sideLogo1.src = localSaved;
       } else {
         delete sideLogo1.dataset.customLogo;
         sideLogo1.src = schoolLogo;
       }
     }
-    function handleSidebarLogoUpload(event) {
+    async function handleSidebarLogoUpload(event) {
       const file = event && event.target && event.target.files ? event.target.files[0] : null;
       if (!file) return;
       if (!file.type || !file.type.startsWith('image/')) {
@@ -2864,36 +2879,49 @@
         event.target.value = '';
         return;
       }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e && e.target ? e.target.result : '';
-        if (!dataUrl) return;
+      try {
+        showLoading('Mengunggah logo menu kiri ke server...');
+        const fileData = await readFileAsBase64(file);
+        const uploadedUrl = await uploadBase64ToSupabase(fileData.base64, fileData.mimeType || 'image/png', 'sidebar_logo_');
+        const cfg = parseV51Config();
+        cfg.sideLogo = uploadedUrl;
+        await persistV51Config(cfg, null);
+        try { localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, uploadedUrl); } catch (err) {}
         const sideLogo1 = document.getElementById('sidebarLogo1');
         if (sideLogo1) {
           sideLogo1.dataset.customLogo = '1';
-          sideLogo1.src = dataUrl;
+          sideLogo1.src = uploadedUrl;
         }
-        try {
-          localStorage.setItem(SIDEBAR_LOGO_STORAGE_KEY, dataUrl);
-        } catch (err) {}
-        showToast('Logo menu sebelah kiri berhasil diganti.', 'success');
+        hideLoading();
+        showToast('Logo menu kiri atas berhasil diganti dan otomatis diperbarui untuk seluruh Dewan Guru.', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mengunggah logo menu kiri: ' + ((err && err.message) ? err.message : String(err)), 'error');
+      } finally {
         event.target.value = '';
-      };
-      reader.readAsDataURL(file);
-    }
-    function resetSidebarLogo() {
-      try {
-        localStorage.removeItem(SIDEBAR_LOGO_STORAGE_KEY);
-      } catch (err) {}
-      const sideLogo1 = document.getElementById('sidebarLogo1');
-      const fileInput = document.getElementById('sidebarLogoFileInput');
-      if (fileInput) fileInput.value = '';
-      if (sideLogo1) {
-        delete sideLogo1.dataset.customLogo;
-        const s = STATE.settings || {};
-        sideLogo1.src = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       }
-      showToast('Logo menu sebelah kiri dikembalikan ke logo sekolah.', 'success');
+    }
+    async function resetSidebarLogo() {
+      try {
+        showLoading('Mengembalikan logo menu kiri ke logo sekolah...');
+        try { localStorage.removeItem(SIDEBAR_LOGO_STORAGE_KEY); } catch (err) {}
+        const cfg = parseV51Config();
+        delete cfg.sideLogo;
+        await persistV51Config(cfg, null);
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        const fileInput = document.getElementById('sidebarLogoFileInput');
+        if (fileInput) fileInput.value = '';
+        if (sideLogo1) {
+          delete sideLogo1.dataset.customLogo;
+          const s = STATE.settings || {};
+          sideLogo1.src = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+        }
+        hideLoading();
+        showToast('Logo menu sebelah kiri dikembalikan ke logo sekolah untuk Admin dan Dewan Guru.', 'success');
+      } catch (err) {
+        hideLoading();
+        showToast('Gagal mereset logo menu kiri: ' + ((err && err.message) ? err.message : String(err)), 'error');
+      }
     }
     document.addEventListener('DOMContentLoaded', applySavedSidebarLogo);
 
@@ -2933,14 +2961,17 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
 
-      const savedSideLogo = localStorage.getItem('CBT_PRO_SIDEBAR_LOGO_LEFT') || '';
+      const cfgSide = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+      const serverSideLogo = (cfgSide && cfgSide.sideLogo) ? cfgSide.sideLogo : '';
       const sideLogo1 = document.getElementById('sidebarLogo1');
       if (sideLogo1) {
-        if (savedSideLogo) {
+        if (serverSideLogo) {
           sideLogo1.dataset.customLogo = '1';
-          sideLogo1.src = savedSideLogo;
+          sideLogo1.src = serverSideLogo;
+          try { localStorage.setItem('CBT_PRO_SIDEBAR_LOGO_LEFT', serverSideLogo); } catch (err) {}
         } else {
           delete sideLogo1.dataset.customLogo;
+          try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO_LEFT'); } catch (err) {}
           sideLogo1.src = logo;
         }
       }
@@ -3224,7 +3255,8 @@
       if (res.success) {
         STATE.settings = res.settings;
         const sideLogo1 = document.getElementById('sidebarLogo1');
-        if (sideLogo1 && !localStorage.getItem('CBT_PRO_SIDEBAR_LOGO_LEFT')) {
+        const cfgAfterSave = (typeof parseV51Config === 'function') ? parseV51Config() : {};
+        if (sideLogo1 && !cfgAfterSave.sideLogo) {
           delete sideLogo1.dataset.customLogo;
           sideLogo1.src = (STATE.settings && STATE.settings.SCHOOL_LOGO) ? STATE.settings.SCHOOL_LOGO : sideLogo1.src;
         }
