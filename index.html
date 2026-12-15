@@ -7560,13 +7560,13 @@
           ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
           <div style="font-size:12px; line-height:1.5; text-align:justify; margin-top:6px;">
             <p style="margin-bottom:8px;">
-              Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              Pada hari ini, tanggal <strong>${escapeHtml(formatTglIndo(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
               telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
             </p>
             <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px;">
               <tr><td style="padding:4.5px 6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(formatTglIndo(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
@@ -7581,22 +7581,22 @@
             </div>
             <p style="margin-bottom:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
           </div>
-          <div class="ba-sign-row" style="display:flex; justify-content:space-between; margin-top:12px; font-size:11.5px; page-break-inside:avoid;">
+         <div class="ba-sign-row" style="display:flex; justify-content:space-between; margin-top:22px; font-size:11.5px; page-break-inside:avoid;">
             <div style="text-align:center; width:210px;">
               <div>Proktor,</div>
-              <div class="ba-sign-space-lg" style="height:42px;"></div>
+              <div class="ba-sign-space-lg" style="height:36px;"></div>
               <div style="white-space:nowrap; font-size:10px;"><strong>${escapeHtml(procName)}</strong></div>
             </div>
             <div style="text-align:center; width:210px;">
               <div>Pengawas Ruang,</div>
-              <div class="ba-sign-space-sm" style="height:34px;"></div>
+              <div class="ba-sign-space-sm" style="height:30px;"></div>
               <div><strong>${escapeHtml(supName)}</strong></div>
             </div>
           </div>
-          ${showSign ? `<div class="ba-sign-principal" style="text-align:center; margin-top:14px; font-size:11.5px; page-break-inside:avoid;">
+          ${showSign ? `<div class="ba-sign-principal" style="text-align:center; margin-top:16px; font-size:11.5px; page-break-inside:avoid;">
             <div>Mengetahui,</div>
             <div>Kepala Sekolah</div>
-            <div class="ba-sign-space-lg" style="height:42px;"></div>
+            <div class="ba-sign-space-lg" style="height:36px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>` : ''}
