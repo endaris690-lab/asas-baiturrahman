@@ -7576,7 +7576,7 @@
                 Jumlah Peserta yang Tidak Hadir&nbsp;&nbsp;&nbsp;&nbsp;: <strong>${absentCountText}</strong> Orang, yaitu Nama/Nomor <strong>${absentNamesText}</strong>. Dengan Keterangan : <strong>${absentReasonsText}</strong>
               </div>
               <div>
-                Telah dimulai Ujian <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
+                Telah dimulai <strong>${examTypeText}</strong> Mata Pelajaran <strong>${subjectText}</strong>*) dengan kode <strong>${subjectCodeText}</strong>**)
               </div>
             </div>
             <p style="margin-bottom:10px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
@@ -7585,10 +7585,9 @@
             <div style="text-align:center; width:210px;">
               <div>Proktor,</div>
               <div class="ba-sign-space-lg" style="height:42px;"></div>
-              <div><strong>${escapeHtml(procName)}</strong></div>
+              <div style="white-space:nowrap; font-size:10px;"><strong>${escapeHtml(procName)}</strong></div>
             </div>
             <div style="text-align:center; width:210px;">
-              <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
               <div>Pengawas Ruang,</div>
               <div class="ba-sign-space-sm" style="height:34px;"></div>
               <div><strong>${escapeHtml(supName)}</strong></div>
