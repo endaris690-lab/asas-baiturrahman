@@ -7560,7 +7560,7 @@
           ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
           <div style="font-size:12px; line-height:1.5; text-align:justify; margin-top:6px;">
             <p style="margin-bottom:8px;">
-              Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              Pada hari ini, tanggal <strong>${escapeHtml(formatTglIndo(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
               telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
             </p>
             <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px;">
