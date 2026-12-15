@@ -7560,13 +7560,13 @@
           ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN MADRASAH BERBASIS KOMPUTER')}
           <div style="font-size:12px; line-height:1.5; text-align:justify; margin-top:6px;">
             <p style="margin-bottom:8px;">
-              Pada hari ini, tanggal <strong>${escapeHtml(formatTglIndo(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
               telah diselenggarakan Ujian Madrasah Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
             </p>
             <table style="width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px;">
               <tr><td style="padding:4.5px 6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(formatTglIndo(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+              <tr><td style="padding:4.5px 6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:4.5px 6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
               <tr><td style="padding:4.5px 6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:4.5px 6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
