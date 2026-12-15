@@ -186,9 +186,9 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .sidebar-brand img {
-      width:150px;
+      width: 150px;
       height: 150px;
-      border-radius: 100px;
+      border-radius: 10px;
       background: #fff;
       padding: 6px;
       object-fit: contain;
@@ -2933,7 +2933,8 @@
         if (savedSideLogo) {
           sideLogo1.dataset.customLogo = '1';
           sideLogo1.src = savedSideLogo;
-        } else if (!sideLogo1.dataset.customLogo) {
+        } else {
+          delete sideLogo1.dataset.customLogo;
           sideLogo1.src = logo;
         }
       }
@@ -3011,6 +3012,7 @@
     function routeByRole() {
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
+        applySchoolBranding();
         document.getElementById('studentDashboardView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
         document.getElementById('teacherAppView').classList.remove('hidden');
@@ -3214,6 +3216,11 @@
       const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
       if (res.success) {
         STATE.settings = res.settings;
+        const sideLogo1 = document.getElementById('sidebarLogo1');
+        if (sideLogo1 && !localStorage.getItem('CBT_PRO_SIDEBAR_LOGO_LEFT')) {
+          delete sideLogo1.dataset.customLogo;
+          sideLogo1.src = (STATE.settings && STATE.settings.SCHOOL_LOGO) ? STATE.settings.SCHOOL_LOGO : sideLogo1.src;
+        }
         applySchoolBranding();
         fileInput.value = '';
         showToast(res.message, 'success');
