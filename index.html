@@ -2845,9 +2845,15 @@
       const sideLogo1 = document.getElementById('sidebarLogo1');
       if (!sideLogo1) return;
       const saved = localStorage.getItem(SIDEBAR_LOGO_STORAGE_KEY);
+      const schoolLogo = (STATE.settings && STATE.settings.SCHOOL_LOGO)
+        ? STATE.settings.SCHOOL_LOGO
+        : 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
       if (saved) {
         sideLogo1.dataset.customLogo = '1';
         sideLogo1.src = saved;
+      } else {
+        delete sideLogo1.dataset.customLogo;
+        sideLogo1.src = schoolLogo;
       }
     }
     function handleSidebarLogoUpload(event) {
@@ -3013,6 +3019,7 @@
       document.getElementById('loginView').classList.add('hidden');
       if (STATE.session.Role === 'GURU') {
         applySchoolBranding();
+        applySavedSidebarLogo();
         document.getElementById('studentDashboardView').classList.add('hidden');
         document.getElementById('examRunnerView').classList.add('hidden');
         document.getElementById('teacherAppView').classList.remove('hidden');
