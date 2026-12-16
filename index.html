@@ -862,46 +862,45 @@
 
     .daftar-hadir-table th.col-no,
     .daftar-hadir-table td.col-no {
-      width: 28px;
+      width: 34px;
       text-align: center;
     }
 
     .daftar-hadir-table th.col-nisn,
     .daftar-hadir-table td.col-nisn {
-      width: 72px;
-      text-align: center;
+      width: 84px;
     }
 
     .daftar-hadir-table th.col-nama,
     .daftar-hadir-table td.col-nama {
-      width: auto;
-      font-size: 11px;
-      line-height: 1.25;
+      width: 34%;
+      font-size: 10.5px;
+      line-height: 1.3;
       word-wrap: break-word;
-      overflow-wrap: break-word;
-      word-break: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .daftar-hadir-table th.col-kelas,
     .daftar-hadir-table td.col-kelas {
-      width: 56px;
+      width: 66px;
       text-align: center;
     }
 
     .daftar-hadir-table th.col-ttd,
     .daftar-hadir-table td.col-ttd {
-      width: 66px;
+      width: 78px;
     }
 
     .daftar-hadir-table th.col-ket,
     .daftar-hadir-table td.col-ket {
-      width: 70px;
+      width: 86px;
       text-align: center;
     }
 
     @page daftar-hadir-portrait {
       size: A4 portrait;
-      margin: 5mm 8mm;
+      margin: 8mm 10mm;
     }
 
     @media print {
@@ -955,113 +954,86 @@
       }
       body.printing-daftar-hadir {
         page: daftar-hadir-portrait;
-        margin: 0 !important;
-        padding: 0 !important;
       }
       body.printing-daftar-hadir.printing-custom-area #printArea {
-        width: 194mm !important;
-        min-height: 285mm !important;
-        max-width: 194mm !important;
+        width: 190mm !important;
+        max-width: 190mm !important;
+        min-height: 277mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
-        box-sizing: border-box !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet {
-        width: 100% !important;
-        min-height: 285mm !important;
         display: flex !important;
         flex-direction: column !important;
-        justify-content: space-between !important;
+        width: 100% !important;
+        min-height: 277mm !important;
+        max-height: 280mm !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-        box-sizing: border-box !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child {
-        margin-bottom: 5px !important;
-        padding-bottom: 4px !important;
+        margin-bottom: 6px !important;
+        padding-bottom: 5px !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child img {
-        max-height: 68px !important;
+        max-height: 78px !important;
         width: auto !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h2 {
-        font-size: 12.5px !important;
-        margin-top: 3px !important;
+        font-size: 13px !important;
+        margin-top: 4px !important;
         margin-bottom: 0 !important;
-        line-height: 1.15 !important;
+        line-height: 1.2 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h3 {
-        font-size: 13px !important;
+        font-size: 13.5px !important;
         margin: 1px 0 !important;
-        line-height: 1.15 !important;
+        line-height: 1.2 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child p {
-        font-size: 9.5px !important;
-        line-height: 1.15 !important;
+        font-size: 10px !important;
+        line-height: 1.2 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-meta-table {
         font-size: 10px !important;
-        margin-bottom: 4px !important;
+        margin-bottom: 6px !important;
       }
       body.printing-daftar-hadir .daftar-hadir-meta-table td {
         padding: 1px 4px 1px 0 !important;
-        line-height: 1.2 !important;
+        line-height: 1.25 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table {
-        width: 100% !important;
-        table-layout: fixed !important;
+        flex: 1 1 auto !important;
+        height: auto !important;
         font-size: 10px !important;
-        line-height: 1.15 !important;
+        line-height: 1.25 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table tr {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table th {
-        padding: 3px 4px !important;
-        line-height: 1.15 !important;
+        padding: 4px 5px !important;
+        line-height: 1.2 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table td {
-        padding: 2.5px 4px !important;
-        line-height: 1.15 !important;
-      }
-      body.printing-daftar-hadir .daftar-hadir-table th.col-no,
-      body.printing-daftar-hadir .daftar-hadir-table td.col-no {
-        width: 28px !important;
-      }
-      body.printing-daftar-hadir .daftar-hadir-table th.col-nisn,
-      body.printing-daftar-hadir .daftar-hadir-table td.col-nisn {
-        width: 72px !important;
+        padding: 4.5px 5px !important;
+        line-height: 1.25 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table th.col-nama,
       body.printing-daftar-hadir .daftar-hadir-table td.col-nama {
-        width: auto !important;
-        font-size: 10.5px !important;
-        line-height: 1.18 !important;
-        word-break: normal !important;
-        overflow-wrap: break-word !important;
-      }
-      body.printing-daftar-hadir .daftar-hadir-table th.col-kelas,
-      body.printing-daftar-hadir .daftar-hadir-table td.col-kelas {
-        width: 56px !important;
-      }
-      body.printing-daftar-hadir .daftar-hadir-table th.col-ttd,
-      body.printing-daftar-hadir .daftar-hadir-table td.col-ttd {
-        width: 66px !important;
-      }
-      body.printing-daftar-hadir .daftar-hadir-table th.col-ket,
-      body.printing-daftar-hadir .daftar-hadir-table td.col-ket {
-        width: 70px !important;
+        font-size: 10px !important;
+        line-height: 1.25 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-sign-row {
-        margin-top: 10px !important;
+        margin-top: 12px !important;
         font-size: 10px !important;
         line-height: 1.25 !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
       body.printing-daftar-hadir .daftar-hadir-sign-space {
-        height: 28px !important;
+        height: 32px !important;
       }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
@@ -8255,7 +8227,7 @@
       const rowsHtml = list.map((st, idx) => {
         const noteVal = (window._attendanceNotesMap && window._attendanceNotesMap[String(st.StudentID)]) || '';
         return `
-        <tr>
+        <tr class="daftar-hadir-row">
           <td class="col-no" style="border:1px solid #000; padding:5px;">${idx + 1}</td>
           <td class="col-nisn" style="border:1px solid #000; padding:5px;">${escapeHtml(st.NISN || '-')}</td>
           <td class="col-nama" style="border:1px solid #000; padding:5px;">${escapeHtml(st.FullName)}</td>
