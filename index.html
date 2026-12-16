@@ -179,9 +179,10 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 0;
+      padding: 16px 16px 14px;
       margin-top: 0;
-      height: 118px;
+      min-height: 124px;
+      height: auto;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -191,16 +192,18 @@
     }
     .sidebar-brand img,
     #sidebarLogo1 {
-      width: 100%;
-      height: 100%;
-      max-height: none;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 92px;
       border-radius: 0 !important;
       background: transparent !important;
       background-color: transparent !important;
       padding: 0 !important;
+      margin: 0 !important;
       box-shadow: none !important;
       border: none !important;
-      object-fit: cover;
+      object-fit: contain;
     }
     .sidebar-brand-text h2 {
       font-size: 15px;
@@ -986,9 +989,9 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand" style="justify-content:center; padding:0; margin-top:0; height:118px; overflow:hidden;">
+      <div class="sidebar-brand" style="justify-content:center; padding:16px 16px 14px; margin-top:0; min-height:124px; height:auto; overflow:hidden;">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:100%; height:100%; max-height:none; object-fit:cover; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0;">
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:auto; max-width:100%; height:auto; max-height:92px; object-fit:contain; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0 !important;">
       </div>
 
       <nav class="sidebar-nav">
@@ -2858,7 +2861,11 @@
       imgEl.style.setProperty('background', 'transparent', 'important');
       imgEl.style.setProperty('background-color', 'transparent', 'important');
       imgEl.style.setProperty('border-radius', '0', 'important');
-      imgEl.style.setProperty('padding', '0', 'important');
+      imgEl.style.setProperty('padding', '4px', 'important');
+      imgEl.style.setProperty('max-height', '92px', 'important');
+      imgEl.style.setProperty('width', 'auto', 'important');
+      imgEl.style.setProperty('max-width', '100%', 'important');
+      imgEl.style.setProperty('object-fit', 'contain', 'important');
       const src = imgEl.getAttribute('src') || '';
       if (!src || imgEl.dataset.transparentProcessed === src) return;
       const processCanvas = (imageObj) => {
