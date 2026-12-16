@@ -4105,9 +4105,6 @@
         showToast(res.message, 'success');
         closeUniversalModal();
         await refreshTeacherData();
-        if (passVal) {
-          openTeacherCredentialResultModal(payload.FullName, payload.NIP, payload.Username, passVal, savedId);
-        }
       } else {
         showToast(res.message, 'error');
       }
