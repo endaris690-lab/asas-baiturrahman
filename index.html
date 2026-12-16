@@ -8098,14 +8098,22 @@
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
-        <table style="width:100%; font-size:12px; margin-bottom:12px;">
+        <table style="width:100%; font-size:12px; margin-bottom:12px; border-collapse:collapse;">
           <tr>
-            <td><strong>Nama Ujian:</strong> ${ex ? escapeHtml(ex.ExamTitle) : '-'}</td>
-            <td><strong>Tanggal:</strong> ${ex ? escapeHtml(ex.ExamDate) : '-'}</td>
+            <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+              <span style="display:inline-block; min-width:112px;"><strong>Nama Ujian</strong></span>: ${ex ? escapeHtml(ex.ExamTitle) : '-'}
+            </td>
+            <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+              <span style="display:inline-block; min-width:64px;"><strong>Tanggal</strong></span>: ${ex ? escapeHtml(ex.ExamDate) : '-'}
+            </td>
           </tr>
           <tr>
-            <td><strong>Mata Pelajaran:</strong> ${ex ? escapeHtml(ex.SubjectName) : '-'}</td>
-            <td><strong>Waktu:</strong> ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}</td>
+            <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+              <span style="display:inline-block; min-width:112px;"><strong>Mata Pelajaran</strong></span>: ${ex ? escapeHtml(ex.SubjectName) : '-'}
+            </td>
+            <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+              <span style="display:inline-block; min-width:64px;"><strong>Waktu</strong></span>: ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}
+            </td>
           </tr>
         </table>
         <table style="width:100%; border-collapse:collapse; font-size:12px;">
