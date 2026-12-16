@@ -179,11 +179,8 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      padding: 8px 12px 6px;
-      margin: 0;
+      padding: 8px 8px 6px;
+      margin-top: 0;
       min-height: 136px;
       height: auto;
       overflow: hidden;
@@ -192,14 +189,12 @@
       justify-content: center;
       gap: 8px;
       flex-shrink: 0;
-      background: var(--primary-dark);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .sidebar-brand img,
     #sidebarLogo1 {
       width: 100%;
       max-width: 100%;
-      box-sizing: border-box;
       height: auto;
       min-height: 120px;
       max-height: 220px;
@@ -1136,9 +1131,9 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand" style="width:100%; max-width:100%; box-sizing:border-box; justify-content:center; padding:8px 12px 6px; margin:0; min-height:136px; height:auto; overflow:hidden; flex-shrink:0; background:var(--primary-dark);">
+      <div class="sidebar-brand" style="justify-content:center; padding:8px 8px 6px; margin-top:0; min-height:136px; height:auto; overflow:hidden; flex-shrink:0;">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:100%; max-width:100%; box-sizing:border-box; height:auto; min-height:120px; max-height:220px; object-fit:contain; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0 !important; display:block;">
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:100%; max-width:100%; height:auto; min-height:120px; max-height:220px; object-fit:contain; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0 !important; display:block;">
       </div>
 
       <nav class="sidebar-nav">
@@ -3200,13 +3195,14 @@
         brandBox.style.minHeight = '156px';
       }
 
-      brandBox.style.width = '100%';
-      brandBox.style.maxWidth = '100%';
-      brandBox.style.boxSizing = 'border-box';
-      brandBox.style.background = 'var(--primary-dark)';
-      brandBox.style.padding = '8px 12px 6px';
-      logoImg.style.setProperty('width', '100%', 'important');
-      logoImg.style.setProperty('max-width', '100%', 'important');
+      brandBox.style.padding = '8px 8px 6px';
+      if (targetWidthPx && targetWidthPx > 0) {
+        logoImg.style.setProperty('width', targetWidthPx + 'px', 'important');
+        logoImg.style.setProperty('max-width', '100%', 'important');
+      } else {
+        logoImg.style.setProperty('width', '100%', 'important');
+        logoImg.style.setProperty('max-width', '100%', 'important');
+      }
       logoImg.style.setProperty('height', 'auto', 'important');
       logoImg.style.setProperty('min-height', targetMinHeight + 'px', 'important');
       logoImg.style.setProperty('max-height', targetHeight + 'px', 'important');
