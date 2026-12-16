@@ -179,9 +179,9 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 0; /* sebelumnya: 0 12px — diubah 0 agar penuh mentok kiri-kanan */
+      padding: 0;
       margin-top: 0;
-      height: 118px; /* tinggi wadah dikunci agar menu di bawah tidak terdorong turun */
+      height: 118px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -191,8 +191,8 @@
     }
     .sidebar-brand img,
     #sidebarLogo1 {
-      width: 100%; /* sebelumnya: 140px — diubah 100% agar penuh selebar sidebar */
-      height: 100%; /* mengikuti tinggi .sidebar-brand (118px) */
+      width: 100%;
+      height: 100%;
       max-height: none;
       border-radius: 0 !important;
       background: transparent !important;
@@ -200,7 +200,7 @@
       padding: 0 !important;
       box-shadow: none !important;
       border: none !important;
-      object-fit: cover; /* gunakan 'contain' jika logo terpotong di sisi samping */
+      object-fit: cover;
     }
     .sidebar-brand-text h2 {
       font-size: 15px;
@@ -986,7 +986,7 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-     <div class="sidebar-brand" style="justify-content:center; padding:0; margin-top:0; height:118px; overflow:hidden;">
+      <div class="sidebar-brand" style="justify-content:center; padding:0; margin-top:0; height:118px; overflow:hidden;">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
         <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:100%; height:100%; max-height:none; object-fit:cover; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0;">
       </div>
