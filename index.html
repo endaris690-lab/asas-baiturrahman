@@ -4021,35 +4021,39 @@
       `).join('');
 
       const body = `
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:end;">
+          <div class="form-group">
+            <label>Nama Lengkap Guru *</label>
+            <input type="text" id="mdlTchName" class="form-control" value="${escapeHtml(t.FullName || '')}" required>
+          </div>
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+              <label style="margin:0;">Password ${teacherId ? '(Kosongkan jika tetap)' : '*'}</label>
+              <div style="display:flex; gap:10px; font-size:12px; font-weight:600;">
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; margin:0;">
+                  <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeSystem" ${!teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Sistem
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; margin:0;">
+                  <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeManual" ${teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Manual
+                </label>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(existingPass)}" placeholder="${teacherId ? 'Kosongkan jika tetap atau ketik baru' : 'Klik Sistem atau ketik manual'}">
+              <button type="button" class="btn btn-warning btn-sm" onclick="applySystemTeacherPasswordToInput()" title="Generate Password oleh Sistem"><i class="fa-solid fa-wand-magic-sparkles"></i> Sistem</button>
+            </div>
+          </div>
+        </div>
         <div class="form-grid">
           <div class="form-group">
             <label>NIP (Otomatis Menjadi Username)</label>
             <input type="text" id="mdlTchNip" class="form-control" value="${escapeHtml(t.NIP || '')}" oninput="syncTeacherUsernameFromNip(false)" placeholder="Masukkan NIP guru">
           </div>
           <div class="form-group">
-            <label>Nama Lengkap Guru *</label>
-            <input type="text" id="mdlTchName" class="form-control" value="${escapeHtml(t.FullName || '')}" required>
-          </div>
-          <div class="form-group">
             <label>Username Login (Otomatis dari NIP) *</label>
             <div style="display:flex; gap:6px;">
               <input type="text" id="mdlTchUser" class="form-control" value="${escapeHtml(t.Username || t.NIP || '')}" oninput="this.dataset.manualEdited='1'" required>
               <button type="button" class="btn btn-outline btn-sm" onclick="syncTeacherUsernameFromNip(true)" title="Isi Ulang Username dari NIP"><i class="fa-solid fa-rotate"></i> Dari NIP</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Password ${teacherId ? '(Kosongkan jika tetap)' : '*'}</label>
-            <div style="display:flex; gap:12px; margin-bottom:6px; font-size:12px; font-weight:600;">
-              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
-                <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeSystem" ${!teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Dibuat Sistem
-              </label>
-              <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; margin:0;">
-                <input type="radio" name="mdlTchPassMode" id="mdlTchPassModeManual" ${teacherId ? 'checked' : ''} onchange="toggleTeacherPassMode()"> Manual
-              </label>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="mdlTchPass" class="form-control" value="${escapeHtml(existingPass)}" placeholder="${teacherId ? 'Kosongkan jika tetap atau ketik/generate baru' : 'Klik Generate Sistem atau ketik manual'}">
-              <button type="button" class="btn btn-warning btn-sm" onclick="applySystemTeacherPasswordToInput()" title="Generate Password oleh Sistem"><i class="fa-solid fa-wand-magic-sparkles"></i> Sistem</button>
             </div>
           </div>
           <div class="form-group">
@@ -4066,7 +4070,7 @@
         <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
         <button class="btn btn-primary" onclick="submitTeacherModal('${teacherId}')"><i class="fa-solid fa-check"></i> Simpan Guru</button>
       `;
-      openUniversalModal(teacherId ? 'Edit Data Guru' : 'Tambah Guru Baru', body, footer);
+      openUniversalModal(teacherId ? 'Edit Data Guru' : 'Tambah Guru Baru', body, footer, true);
       if (!teacherId) {
         const passInput = document.getElementById('mdlTchPass');
         if (passInput && !passInput.value) {
