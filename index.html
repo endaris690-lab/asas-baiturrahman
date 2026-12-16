@@ -167,6 +167,9 @@
     }
     .sidebar {
       width: var(--sidebar-width);
+      max-width: var(--sidebar-width);
+      box-sizing: border-box;
+      overflow-x: hidden;
       background: var(--primary-dark);
       color: #fff;
       display: flex;
@@ -179,9 +182,12 @@
       transition: transform 0.3s ease;
     }
     .sidebar-brand {
-      padding: 8px 8px 6px;
-      margin-top: 0;
-      min-height: 136px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px 8px;
+      margin: 0;
+      min-height: 128px;
       height: auto;
       overflow: hidden;
       display: flex;
@@ -189,20 +195,22 @@
       justify-content: center;
       gap: 8px;
       flex-shrink: 0;
+      background: var(--primary-dark);
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     .sidebar-brand img,
     #sidebarLogo1 {
-      width: 100%;
+      width: auto;
       max-width: 100%;
       height: auto;
-      min-height: 120px;
-      max-height: 220px;
+      min-height: 0;
+      max-height: 120px;
+      box-sizing: border-box;
       border-radius: 0 !important;
       background: transparent !important;
       background-color: transparent !important;
       padding: 0 !important;
-      margin: 0 !important;
+      margin: 0 auto !important;
       box-shadow: none !important;
       border: none !important;
       object-fit: contain;
@@ -1131,9 +1139,9 @@
   <div id="teacherAppView" class="app-layout hidden">
     <!-- SIDEBAR GURU [POSISI 1 / MENU SEBELAH KIRI] -->
     <aside id="teacherSidebar" class="sidebar">
-      <div class="sidebar-brand" style="justify-content:center; padding:8px 8px 6px; margin-top:0; min-height:136px; height:auto; overflow:hidden; flex-shrink:0;">
+      <div class="sidebar-brand" style="width:100%; max-width:100%; box-sizing:border-box; justify-content:center; padding:10px 12px 8px; margin:0; min-height:128px; height:auto; overflow:hidden; flex-shrink:0; background:var(--primary-dark);">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:100%; max-width:100%; height:auto; min-height:120px; max-height:220px; object-fit:contain; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0 !important; display:block;">
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:auto; max-width:100%; height:auto; min-height:0; max-height:120px; box-sizing:border-box; object-fit:contain; background:transparent !important; border-radius:0 !important; padding:0 !important; margin:0 auto !important; display:block;">
       </div>
 
       <nav class="sidebar-nav">
@@ -3126,91 +3134,39 @@
       const sidebar = document.getElementById('teacherSidebar');
       const brandBox = sidebar ? sidebar.querySelector('.sidebar-brand') : null;
       const logoImg = document.getElementById('sidebarLogo1');
-      const navEl = sidebar ? sidebar.querySelector('.sidebar-nav') : null;
-      const footerEl = sidebar ? sidebar.querySelector('.sidebar-footer') : null;
       if (!sidebar || !brandBox || !logoImg) return;
 
-      const ADMIN_LOGO_SIZE_KEY = 'SIAP_US_ADMIN_SIDEBAR_LOGO_SIZE_V1';
-      const proctorInfo = (typeof getCurrentProctorInfo === 'function') ? getCurrentProctorInfo() : null;
-      const isProctor = Boolean(proctorInfo);
-      const isAdminRole = !isProctor && (typeof STATE !== 'undefined' && STATE.session && STATE.session.Role === 'GURU' && STATE.session.IsAdmin !== false);
+      const sidebarWidth = sidebar.getBoundingClientRect().width || sidebar.clientWidth || 270;
+      const innerMaxWidth = Math.max(120, Math.round(sidebarWidth - 24));
 
-      let targetHeight;
-      let targetMinHeight;
-      let targetWidthPx = null;
+      sidebar.style.setProperty('width', 'var(--sidebar-width)', 'important');
+      sidebar.style.setProperty('max-width', 'var(--sidebar-width)', 'important');
+      sidebar.style.setProperty('box-sizing', 'border-box', 'important');
+      sidebar.style.setProperty('overflow-x', 'hidden', 'important');
 
-      if (isAdminRole) {
-        const sidebarHeight = sidebar.clientHeight || window.innerHeight || 800;
-        const footerHeight = footerEl ? footerEl.getBoundingClientRect().height : 56;
-        const navNeededHeight = navEl ? navEl.scrollHeight : 420;
-        const brandVerticalChrome = 20;
-        const spareSpace = sidebarHeight - navNeededHeight - footerHeight - brandVerticalChrome;
+      brandBox.style.setProperty('width', '100%', 'important');
+      brandBox.style.setProperty('max-width', '100%', 'important');
+      brandBox.style.setProperty('box-sizing', 'border-box', 'important');
+      brandBox.style.setProperty('padding', '10px 12px 8px', 'important');
+      brandBox.style.setProperty('margin', '0', 'important');
+      brandBox.style.setProperty('min-height', '128px', 'important');
+      brandBox.style.setProperty('height', 'auto', 'important');
+      brandBox.style.setProperty('overflow', 'hidden', 'important');
+      brandBox.style.setProperty('background', 'var(--primary-dark)', 'important');
 
-        targetHeight = Math.max(128, Math.min(220, 148 + Math.max(0, spareSpace)));
-        targetMinHeight = Math.max(116, targetHeight - 14);
-
-        brandBox.style.minHeight = targetHeight + 'px';
-        brandBox.style.padding = '8px 8px 6px';
-        logoImg.style.setProperty('width', '100%', 'important');
-        logoImg.style.setProperty('max-width', '100%', 'important');
-        logoImg.style.setProperty('height', 'auto', 'important');
-        logoImg.style.setProperty('min-height', targetMinHeight + 'px', 'important');
-        logoImg.style.setProperty('max-height', targetHeight + 'px', 'important');
-        logoImg.style.setProperty('object-fit', 'contain', 'important');
-
-        requestAnimationFrame(() => {
-          const rect = logoImg.getBoundingClientRect();
-          const boxRect = brandBox.getBoundingClientRect();
-          const savedHeight = Math.round(rect.height || targetHeight);
-          const savedMinHeight = Math.max(116, savedHeight - 14);
-          const savedBoxMinHeight = Math.round(boxRect.height || targetHeight);
-          const savedWidth = Math.round(rect.width || 0);
-          try {
-            localStorage.setItem(ADMIN_LOGO_SIZE_KEY, JSON.stringify({
-              boxMinHeight: savedBoxMinHeight,
-              logoMinHeight: savedMinHeight,
-              logoMaxHeight: savedHeight,
-              logoWidthPx: savedWidth
-            }));
-          } catch (e) {}
-        });
-        return;
-      }
-
-      let savedAdminSize = null;
-      try {
-        const rawSaved = localStorage.getItem(ADMIN_LOGO_SIZE_KEY);
-        if (rawSaved) savedAdminSize = JSON.parse(rawSaved);
-      } catch (e) {}
-
-      if (savedAdminSize && savedAdminSize.logoMaxHeight) {
-        targetHeight = Math.max(128, Math.min(240, Number(savedAdminSize.logoMaxHeight) || 148));
-        targetMinHeight = Math.max(116, Number(savedAdminSize.logoMinHeight) || (targetHeight - 14));
-        const boxMinH = Math.max(136, Number(savedAdminSize.boxMinHeight) || targetHeight);
-        targetWidthPx = Number(savedAdminSize.logoWidthPx) || null;
-        brandBox.style.minHeight = boxMinH + 'px';
-      } else {
-        targetHeight = 156;
-        targetMinHeight = 142;
-        brandBox.style.minHeight = '156px';
-      }
-
-      brandBox.style.padding = '8px 8px 6px';
-      if (targetWidthPx && targetWidthPx > 0) {
-        logoImg.style.setProperty('width', targetWidthPx + 'px', 'important');
-        logoImg.style.setProperty('max-width', '100%', 'important');
-      } else {
-        logoImg.style.setProperty('width', '100%', 'important');
-        logoImg.style.setProperty('max-width', '100%', 'important');
-      }
+      logoImg.style.setProperty('width', 'auto', 'important');
+      logoImg.style.setProperty('max-width', innerMaxWidth + 'px', 'important');
       logoImg.style.setProperty('height', 'auto', 'important');
-      logoImg.style.setProperty('min-height', targetMinHeight + 'px', 'important');
-      logoImg.style.setProperty('max-height', targetHeight + 'px', 'important');
+      logoImg.style.setProperty('min-height', '0', 'important');
+      logoImg.style.setProperty('max-height', '120px', 'important');
+      logoImg.style.setProperty('margin', '0 auto', 'important');
+      logoImg.style.setProperty('padding', '0', 'important');
+      logoImg.style.setProperty('background', 'transparent', 'important');
+      logoImg.style.setProperty('background-color', 'transparent', 'important');
       logoImg.style.setProperty('object-fit', 'contain', 'important');
+      logoImg.style.setProperty('display', 'block', 'important');
     }
-    window.addEventListener('resize', fitSidebarLogoToAvailableSpace);
-    document.addEventListener('DOMContentLoaded', fitSidebarLogoToAvailableSpace);
-    async function handleSidebarLogoUpload(event) {
+    function handleSidebarLogoUpload(event) {
       const file = event && event.target && event.target.files ? event.target.files[0] : null;
       if (!file) return;
       if (!file.type || !file.type.startsWith('image/')) {
