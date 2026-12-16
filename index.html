@@ -185,12 +185,16 @@
       gap: 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .sidebar-brand img {
+    .sidebar-brand img,
+    #sidebarLogo1 {
       width: 150px;
       height: 150px;
-      border-radius: 10px;
-      background: #fff;
-      padding: 6px;
+      border-radius: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
       object-fit: contain;
     }
     .sidebar-brand-text h2 {
@@ -976,7 +980,7 @@
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand" style="justify-content:center; padding:16px 14px;">
         <!-- Logo khusus menu sebelah kiri saja tanpa nama madrasah -->
-        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:150px; height:150px;">
+        <img id="sidebarLogo1" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Menu Kiri" style="width:150px; height:150px; background:transparent !important; border-radius:0 !important; padding:0 !important;">
       </div>
 
       <nav class="sidebar-nav">
@@ -1222,7 +1226,6 @@
                     <i class="fa-solid fa-rotate-left"></i> Reset ke Logo Sekolah
                   </button>
                 </div>
-                
                 <small style="color:var(--text-muted); display:block; margin-top:6px;">
                   Logo ini khusus tampil di panel navigasi sebelah kiri atas untuk Admin dan seluruh Dewan Guru (tersimpan otomatis ke server).
                 </small>
@@ -2842,6 +2845,92 @@
     }
 
     const SIDEBAR_LOGO_STORAGE_KEY = 'CBT_PRO_SIDEBAR_LOGO_LEFT';
+    function makeSidebarLogoBackgroundTransparent(imgEl) {
+      if (!imgEl) return;
+      imgEl.style.setProperty('background', 'transparent', 'important');
+      imgEl.style.setProperty('background-color', 'transparent', 'important');
+      imgEl.style.setProperty('border-radius', '0', 'important');
+      imgEl.style.setProperty('padding', '0', 'important');
+      const src = imgEl.getAttribute('src') || '';
+      if (!src || imgEl.dataset.transparentProcessed === src) return;
+      const processCanvas = (imageObj) => {
+        try {
+          const w = imageObj.naturalWidth || imageObj.width;
+          const h = imageObj.naturalHeight || imageObj.height;
+          if (!w || !h) return;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(imageObj, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+          // Deteksi warna latar dari 4 sudut gambar; jika latar putih/terang solid, jadikan transparan
+          const corners = [
+            0,
+            (w - 1) * 4,
+            ((h - 1) * w) * 4,
+            ((h - 1) * w + (w - 1)) * 4
+          ];
+          let whiteCornerCount = 0;
+          for (const idx of corners) {
+            if (data[idx + 3] > 200 && data[idx] >= 235 && data[idx + 1] >= 235 && data[idx + 2] >= 235) {
+              whiteCornerCount++;
+            }
+          }
+          if (whiteCornerCount >= 2) {
+            // Flood-fill dari tepi/sudut agar putih di dalam objek logo tidak ikut terhapus
+            const visited = new Uint8Array(w * h);
+            const stack = [];
+            const isNearWhite = (pIdx) => {
+              const i = pIdx * 4;
+              return data[i + 3] === 0 || (data[i] >= 235 && data[i + 1] >= 235 && data[i + 2] >= 235);
+            };
+            for (let x = 0; x < w; x++) {
+              if (isNearWhite(x)) { stack.push(x); visited[x] = 1; }
+              const b = (h - 1) * w + x;
+              if (isNearWhite(b)) { stack.push(b); visited[b] = 1; }
+            }
+            for (let y = 0; y < h; y++) {
+              const l = y * w;
+              if (isNearWhite(l)) { stack.push(l); visited[l] = 1; }
+              const r = y * w + (w - 1);
+              if (isNearWhite(r)) { stack.push(r); visited[r] = 1; }
+            }
+            while (stack.length > 0) {
+              const curr = stack.pop();
+              const ci = curr * 4;
+              data[ci + 3] = 0;
+              const cx = curr % w;
+              const cy = (curr - cx) / w;
+              if (cx > 0 && !visited[curr - 1] && isNearWhite(curr - 1)) { visited[curr - 1] = 1; stack.push(curr - 1); }
+              if (cx < w - 1 && !visited[curr + 1] && isNearWhite(curr + 1)) { visited[curr + 1] = 1; stack.push(curr + 1); }
+              if (cy > 0 && !visited[curr - w] && isNearWhite(curr - w)) { visited[curr - w] = 1; stack.push(curr - w); }
+              if (cy < h - 1 && !visited[curr + w] && isNearWhite(curr + w)) { visited[curr + w] = 1; stack.push(curr + w); }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            const cleanDataUrl = canvas.toDataURL('image/png');
+            imgEl.dataset.transparentProcessed = cleanDataUrl;
+            imgEl.src = cleanDataUrl;
+          } else {
+            imgEl.dataset.transparentProcessed = src;
+          }
+        } catch (e) {
+          // Fallback jika gambar lintas-domain tanpa header CORS
+          imgEl.dataset.transparentProcessed = src;
+        }
+      };
+      if (src.startsWith('data:')) {
+        if (imgEl.complete && imgEl.naturalWidth > 0) processCanvas(imgEl);
+        else imgEl.onload = () => processCanvas(imgEl);
+      } else {
+        const tempImg = new Image();
+        tempImg.crossOrigin = 'anonymous';
+        tempImg.onload = () => processCanvas(tempImg);
+        tempImg.onerror = () => { imgEl.dataset.transparentProcessed = src; };
+        tempImg.src = src;
+      }
+    }
     function getEffectiveSidebarLogoUrl() {
       const cfg = (typeof parseV51Config === 'function') ? parseV51Config() : {};
       if (cfg && cfg.sideLogo) return cfg.sideLogo;
@@ -2871,6 +2960,7 @@
         delete sideLogo1.dataset.customLogo;
         sideLogo1.src = schoolLogo;
       }
+      makeSidebarLogoBackgroundTransparent(sideLogo1);
     }
     async function handleSidebarLogoUpload(event) {
       const file = event && event.target && event.target.files ? event.target.files[0] : null;
@@ -2892,6 +2982,7 @@
         if (sideLogo1) {
           sideLogo1.dataset.customLogo = '1';
           sideLogo1.src = uploadedUrl;
+          makeSidebarLogoBackgroundTransparent(sideLogo1);
         }
         hideLoading();
         showToast('Logo menu kiri atas berhasil diganti dan otomatis diperbarui untuk seluruh Dewan Guru.', 'success');
@@ -2916,6 +3007,7 @@
           delete sideLogo1.dataset.customLogo;
           const s = STATE.settings || {};
           sideLogo1.src = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+          makeSidebarLogoBackgroundTransparent(sideLogo1);
         }
         hideLoading();
         showToast('Logo menu sebelah kiri dikembalikan ke logo sekolah untuk Admin dan Dewan Guru.', 'success');
@@ -2975,6 +3067,7 @@
           try { localStorage.removeItem('CBT_PRO_SIDEBAR_LOGO_LEFT'); } catch (err) {}
           sideLogo1.src = logo;
         }
+        makeSidebarLogoBackgroundTransparent(sideLogo1);
       }
       const sideName1 = document.getElementById('sidebarSchoolName1');
       if (sideName1) sideName1.textContent = name;
