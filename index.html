@@ -3664,10 +3664,8 @@
     }
 
     function generateSystemTeacherPassword(nip) {
-      const cleanNip = String(nip || '').replace(/[^a-zA-Z0-9]/g, '');
-      const suffix = cleanNip.length >= 4 ? cleanNip.slice(-4) : String(Math.floor(1000 + Math.random() * 9000));
-      const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-      return 'CBT' + suffix + randPart;
+      const randDigits = String(Math.floor(100000 + Math.random() * 900000));
+      return 'UM-' + randDigits;
     }
 
     function syncTeacherUsernameFromNip(forceOverwrite = false) {
