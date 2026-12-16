@@ -848,6 +848,61 @@
       margin: 10mm 12mm;
     }
 
+    .daftar-hadir-a4-sheet {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .daftar-hadir-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+
+    .daftar-hadir-table th.col-no,
+    .daftar-hadir-table td.col-no {
+      width: 34px;
+      text-align: center;
+    }
+
+    .daftar-hadir-table th.col-nisn,
+    .daftar-hadir-table td.col-nisn {
+      width: 84px;
+    }
+
+    .daftar-hadir-table th.col-nama,
+    .daftar-hadir-table td.col-nama {
+      width: 34%;
+      font-size: 10.5px;
+      line-height: 1.3;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .daftar-hadir-table th.col-kelas,
+    .daftar-hadir-table td.col-kelas {
+      width: 66px;
+      text-align: center;
+    }
+
+    .daftar-hadir-table th.col-ttd,
+    .daftar-hadir-table td.col-ttd {
+      width: 78px;
+    }
+
+    .daftar-hadir-table th.col-ket,
+    .daftar-hadir-table td.col-ket {
+      width: 86px;
+      text-align: center;
+    }
+
+    @page daftar-hadir-portrait {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
     @media print {
       body.printing-berita-acara {
         page: berita-acara-portrait;
@@ -896,6 +951,26 @@
       body.printing-berita-acara .berita-acara-a4-sheet .ba-sign-principal {
         margin-top: 16px !important;
         font-size: 10.5px !important;
+      }
+      body.printing-daftar-hadir {
+        page: daftar-hadir-portrait;
+      }
+      body.printing-daftar-hadir.printing-custom-area #printArea {
+        width: 186mm !important;
+        max-width: 186mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table {
+        font-size: 10.5px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table th,
+      body.printing-daftar-hadir .daftar-hadir-table td {
+        padding: 4.5px 5px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table th.col-nama,
+      body.printing-daftar-hadir .daftar-hadir-table td.col-nama {
+        font-size: 10px !important;
       }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
@@ -7656,20 +7731,26 @@
     function triggerCustomPrintArea() {
       const printAreaEl = document.getElementById('printArea');
       const isBeritaAcara = Boolean(printAreaEl && printAreaEl.querySelector('.berita-acara-a4-sheet'));
+      const isDaftarHadir = Boolean(printAreaEl && printAreaEl.querySelector('.daftar-hadir-a4-sheet'));
       document.body.classList.add('printing-custom-area');
       if (isBeritaAcara) {
         document.body.classList.add('printing-berita-acara');
       } else {
         document.body.classList.remove('printing-berita-acara');
       }
+      if (isDaftarHadir) {
+        document.body.classList.add('printing-daftar-hadir');
+      } else {
+        document.body.classList.remove('printing-daftar-hadir');
+      }
       window.print();
       setTimeout(() => {
-        document.body.classList.remove('printing-custom-area', 'printing-berita-acara');
+        document.body.classList.remove('printing-custom-area', 'printing-berita-acara', 'printing-daftar-hadir');
       }, 500);
     }
 
     window.addEventListener('afterprint', () => {
-      document.body.classList.remove('printing-custom-area', 'printing-berita-acara');
+      document.body.classList.remove('printing-custom-area', 'printing-berita-acara', 'printing-daftar-hadir');
     });
 
     function renderDocumentLetterheadHtml(docTitle) {
@@ -8084,63 +8165,65 @@
         const noteVal = (window._attendanceNotesMap && window._attendanceNotesMap[String(st.StudentID)]) || '';
         return `
         <tr>
-          <td style="text-align:center; border:1px solid #000; padding:6px;">${idx + 1}</td>
-          <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NISN || '-')}</td>
-          <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.FullName)}</td>
-          <td style="text-align:center; border:1px solid #000; padding:6px;">${escapeHtml(st.ClassName)}</td>
-          <td style="border:1px solid #000; padding:6px; width:125px;">${idx % 2 === 0 ? (idx + 1) + '................' : ''}</td>
-          <td style="border:1px solid #000; padding:6px; width:125px;">${idx % 2 === 1 ? (idx + 1) + '................' : ''}</td>
-          <td style="text-align:center; border:1px solid #000; padding:6px; width:120px;">${noteVal ? escapeHtml(noteVal) : ''}</td>
+          <td class="col-no" style="border:1px solid #000; padding:5px;">${idx + 1}</td>
+          <td class="col-nisn" style="border:1px solid #000; padding:5px;">${escapeHtml(st.NISN || '-')}</td>
+          <td class="col-nama" style="border:1px solid #000; padding:5px;">${escapeHtml(st.FullName)}</td>
+          <td class="col-kelas" style="border:1px solid #000; padding:5px;">${escapeHtml(st.ClassName)}</td>
+          <td class="col-ttd" style="border:1px solid #000; padding:5px;">${idx % 2 === 0 ? (idx + 1) + '...........' : ''}</td>
+          <td class="col-ttd" style="border:1px solid #000; padding:5px;">${idx % 2 === 1 ? (idx + 1) + '...........' : ''}</td>
+          <td class="col-ket" style="border:1px solid #000; padding:5px;">${noteVal ? escapeHtml(noteVal) : ''}</td>
         </tr>
       `;
       }).join('');
 
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       document.getElementById('printArea').innerHTML = `
-        ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
-        <table style="width:100%; font-size:12px; margin-bottom:12px; border-collapse:collapse;">
-          <tr>
-            <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
-              <span style="display:inline-block; min-width:112px;"><strong>Nama Ujian</strong></span>: ${ex ? escapeHtml(ex.ExamTitle) : '-'}
-            </td>
-            <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
-              <span style="display:inline-block; min-width:64px;"><strong>Tanggal</strong></span>: ${ex ? escapeHtml(ex.ExamDate) : '-'}
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
-              <span style="display:inline-block; min-width:112px;"><strong>Mata Pelajaran</strong></span>: ${ex ? escapeHtml(ex.SubjectName) : '-'}
-            </td>
-            <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
-              <span style="display:inline-block; min-width:64px;"><strong>Waktu</strong></span>: ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}
-            </td>
-          </tr>
-        </table>
-        <table style="width:100%; border-collapse:collapse; font-size:12px;">
-          <thead>
-            <tr style="background:#f1f5f9;">
-              <th style="border:1px solid #000; padding:7px; width:40px; text-align:center;">No</th>
-              <th style="border:1px solid #000; padding:7px; width:110px;">NISN</th>
-              <th style="border:1px solid #000; padding:7px;">Nama Lengkap Siswa</th>
-              <th style="border:1px solid #000; padding:7px; width:85px; text-align:center;">Kelas</th>
-              <th colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">Tanda Tangan</th>
-              <th style="border:1px solid #000; padding:7px; width:120px; text-align:center;">Keterangan</th>
+        <div class="daftar-hadir-a4-sheet">
+          ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
+          <table style="width:100%; font-size:11.5px; margin-bottom:10px; border-collapse:collapse;">
+            <tr>
+              <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+                <span style="display:inline-block; min-width:112px;"><strong>Nama Ujian</strong></span>: ${ex ? escapeHtml(ex.ExamTitle) : '-'}
+              </td>
+              <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+                <span style="display:inline-block; min-width:64px;"><strong>Tanggal</strong></span>: ${ex ? escapeHtml(ex.ExamDate) : '-'}
+              </td>
             </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div style="display:flex; justify-content:space-between; margin-top:28px; font-size:12px; page-break-inside:avoid;">
-          <div style="text-align:center; width:220px;">
-            <div>Pengawas Ruang,</div>
-            <div style="height:55px;"></div>
-            <div>( ________________________ )</div>
+            <tr>
+              <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+                <span style="display:inline-block; min-width:112px;"><strong>Mata Pelajaran</strong></span>: ${ex ? escapeHtml(ex.SubjectName) : '-'}
+              </td>
+              <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+                <span style="display:inline-block; min-width:64px;"><strong>Waktu</strong></span>: ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}
+              </td>
+            </tr>
+          </table>
+          <table class="daftar-hadir-table" style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th class="col-no" style="border:1px solid #000; padding:6px;">No</th>
+                <th class="col-nisn" style="border:1px solid #000; padding:6px;">NISN</th>
+                <th class="col-nama" style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
+                <th class="col-kelas" style="border:1px solid #000; padding:6px;">Kelas</th>
+                <th colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">Tanda Tangan</th>
+                <th class="col-ket" style="border:1px solid #000; padding:6px;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:11.5px; page-break-inside:avoid;">
+            <div style="text-align:center; width:210px;">
+              <div>Pengawas Ruang,</div>
+              <div style="height:50px;"></div>
+              <div>( ________________________ )</div>
+            </div>
+            ${showSign ? `<div style="text-align:center; width:230px;">
+              <div>Kepala Madrasah,</div>
+              <div style="height:50px;"></div>
+              <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+              <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+            </div>` : ''}
           </div>
-          ${showSign ? `<div style="text-align:center; width:240px;">
-            <div>Kepala Madrasah,</div>
-            <div style="height:55px;"></div>
-            <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
-            <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
-          </div>` : ''}
         </div>
       `;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
