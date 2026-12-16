@@ -900,7 +900,7 @@
 
     @page daftar-hadir-portrait {
       size: A4 portrait;
-      margin: 10mm 12mm;
+      margin: 7mm 10mm;
     }
 
     @media print {
@@ -956,21 +956,76 @@
         page: daftar-hadir-portrait;
       }
       body.printing-daftar-hadir.printing-custom-area #printArea {
-        width: 186mm !important;
-        max-width: 186mm !important;
+        width: 190mm !important;
+        max-width: 190mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
       }
-      body.printing-daftar-hadir .daftar-hadir-table {
-        font-size: 10.5px !important;
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
-      body.printing-daftar-hadir .daftar-hadir-table th,
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child {
+        margin-bottom: 6px !important;
+        padding-bottom: 5px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child img {
+        max-height: 78px !important;
+        width: auto !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h2 {
+        font-size: 13px !important;
+        margin-top: 4px !important;
+        margin-bottom: 0 !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child h3 {
+        font-size: 13.5px !important;
+        margin: 1px 0 !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-a4-sheet > div:first-child p {
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-meta-table {
+        font-size: 10px !important;
+        margin-bottom: 5px !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-meta-table td {
+        padding: 1px 4px 1px 0 !important;
+        line-height: 1.25 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table {
+        font-size: 9.5px !important;
+        line-height: 1.15 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-table th {
+        padding: 3px 4px !important;
+        line-height: 1.15 !important;
+      }
       body.printing-daftar-hadir .daftar-hadir-table td {
-        padding: 4.5px 5px !important;
+        padding: 2.5px 4px !important;
+        line-height: 1.15 !important;
       }
       body.printing-daftar-hadir .daftar-hadir-table th.col-nama,
       body.printing-daftar-hadir .daftar-hadir-table td.col-nama {
+        font-size: 9.2px !important;
+        line-height: 1.15 !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-sign-row {
+        margin-top: 10px !important;
         font-size: 10px !important;
+        line-height: 1.25 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      body.printing-daftar-hadir .daftar-hadir-sign-space {
+        height: 30px !important;
       }
       body.exam-focus-mode #examRunnerView { display: none !important; }
       .final-grade-print { font-weight: 800 !important; color: #000 !important; font-size: 12.5px !important; }
@@ -8180,20 +8235,20 @@
       document.getElementById('printArea').innerHTML = `
         <div class="daftar-hadir-a4-sheet">
           ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN MADRASAH BERBASIS KOMPUTER')}
-          <table style="width:100%; font-size:11.5px; margin-bottom:10px; border-collapse:collapse;">
+          <table class="daftar-hadir-meta-table" style="width:100%; font-size:11px; margin-bottom:7px; border-collapse:collapse;">
             <tr>
-              <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+              <td style="padding:1.5px 6px 1.5px 0; width:54%; vertical-align:top;">
                 <span style="display:inline-block; min-width:112px;"><strong>Nama Ujian</strong></span>: ${ex ? escapeHtml(ex.ExamTitle) : '-'}
               </td>
-              <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+              <td style="padding:1.5px 0 1.5px 12px; width:46%; vertical-align:top;">
                 <span style="display:inline-block; min-width:64px;"><strong>Tanggal</strong></span>: ${ex ? escapeHtml(ex.ExamDate) : '-'}
               </td>
             </tr>
             <tr>
-              <td style="padding:2px 6px 2px 0; width:54%; vertical-align:top;">
+              <td style="padding:1.5px 6px 1.5px 0; width:54%; vertical-align:top;">
                 <span style="display:inline-block; min-width:112px;"><strong>Mata Pelajaran</strong></span>: ${ex ? escapeHtml(ex.SubjectName) : '-'}
               </td>
-              <td style="padding:2px 0 2px 12px; width:46%; vertical-align:top;">
+              <td style="padding:1.5px 0 1.5px 12px; width:46%; vertical-align:top;">
                 <span style="display:inline-block; min-width:64px;"><strong>Waktu</strong></span>: ${ex ? `${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}` : '-'}
               </td>
             </tr>
@@ -8201,25 +8256,25 @@
           <table class="daftar-hadir-table" style="width:100%; border-collapse:collapse;">
             <thead>
               <tr style="background:#f1f5f9;">
-                <th class="col-no" style="border:1px solid #000; padding:6px;">No</th>
-                <th class="col-nisn" style="border:1px solid #000; padding:6px;">NISN</th>
-                <th class="col-nama" style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
-                <th class="col-kelas" style="border:1px solid #000; padding:6px;">Kelas</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">Tanda Tangan</th>
-                <th class="col-ket" style="border:1px solid #000; padding:6px;">Keterangan</th>
+                <th class="col-no" style="border:1px solid #000; padding:5px;">No</th>
+                <th class="col-nisn" style="border:1px solid #000; padding:5px;">NISN</th>
+                <th class="col-nama" style="border:1px solid #000; padding:5px;">Nama Lengkap Siswa</th>
+                <th class="col-kelas" style="border:1px solid #000; padding:5px;">Kelas</th>
+                <th colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">Tanda Tangan</th>
+                <th class="col-ket" style="border:1px solid #000; padding:5px;">Keterangan</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
           </table>
-          <div style="display:flex; justify-content:space-between; margin-top:24px; font-size:11.5px; page-break-inside:avoid;">
+          <div class="daftar-hadir-sign-row" style="display:flex; justify-content:space-between; margin-top:16px; font-size:11px; page-break-inside:avoid; break-inside:avoid;">
             <div style="text-align:center; width:210px;">
               <div>Pengawas Ruang,</div>
-              <div style="height:50px;"></div>
+              <div class="daftar-hadir-sign-space" style="height:40px;"></div>
               <div>( ________________________ )</div>
             </div>
             ${showSign ? `<div style="text-align:center; width:230px;">
               <div>Kepala Madrasah,</div>
-              <div style="height:50px;"></div>
+              <div class="daftar-hadir-sign-space" style="height:40px;"></div>
               <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
               <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
             </div>` : ''}
